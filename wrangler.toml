@@ -1,0 +1,8 @@
+name = "shaima-vibe-app"
+main = "worker.js"
+compatibility_date = "2026-12-10"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shaima-book1-database"
+database_id = "1d6e6f4d-5254-42bf-b278-a36dc1ccc0f6"
