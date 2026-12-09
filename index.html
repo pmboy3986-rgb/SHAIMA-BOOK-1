@@ -40,8 +40,8 @@
 
       <form id="login-form" class="auth-form">
         <div class="input-card">
-          <label for="login-identifier">Simu, Email au Username</label>
-          <input type="text" id="login-identifier" placeholder="mfano: @shaimabook au 0712345678" required>
+          <label for="login-identifier">Namba ya Simu, Email au Username</label>
+          <input type="text" id="login-identifier" placeholder="mfano: 0712345678, jina@gmail.com au @username" required>
         </div>
         <div class="input-card">
           <label for="login-password">Nywila (Password)</label>
@@ -54,11 +54,15 @@
       <form id="signup-form" class="auth-form" hidden>
         <div class="input-card">
           <label for="signup-name">Jina Kamili</label>
-          <input type="text" id="signup-name" placeholder="Mfano: Shaima Juma" required>
+          <input type="text" id="signup-name" placeholder="Weka jina lako kamili" required>
+        </div>
+        <div class="input-card">
+          <label for="signup-contact">Namba ya Simu au Email</label>
+          <input type="text" id="signup-contact" placeholder="mfano: 0712345678 au jina@gmail.com" required>
         </div>
         <div class="input-card">
           <label for="signup-handle">Username</label>
-          <input type="text" id="signup-handle" placeholder="Mfano: @shaimajuma" required>
+          <input type="text" id="signup-handle" placeholder="mfano: @username" required>
         </div>
         <div class="input-card">
           <label for="signup-password">Tengeneza Nywila</label>
@@ -100,34 +104,6 @@
           <button type="button" class="story-card add-card" id="btn-add-story">
             <div class="story-ring add-ring">＋</div>
             <span>Weka Status</span>
-          </button>
-
-          <button type="button" class="story-card">
-            <div class="story-ring vibe-ring">
-              <div class="story-avatar" style="background: linear-gradient(135deg, #1769ff, #00e5ff);">A</div>
-            </div>
-            <span>Amina</span>
-          </button>
-
-          <button type="button" class="story-card">
-            <div class="story-ring vibe-ring">
-              <div class="story-avatar" style="background: linear-gradient(135deg, #ff3cac, #784ba0);">J</div>
-            </div>
-            <span>Juma</span>
-          </button>
-
-          <button type="button" class="story-card">
-            <div class="story-ring vibe-ring">
-              <div class="story-avatar" style="background: linear-gradient(135deg, #10b981, #d4ff00); color: #090a0d;">Z</div>
-            </div>
-            <span>Zainab</span>
-          </button>
-
-          <button type="button" class="story-card">
-            <div class="story-ring">
-              <div class="story-avatar" style="background: #242836;">K</div>
-            </div>
-            <span>Kelvin</span>
           </button>
         </div>
       </div>
@@ -174,79 +150,14 @@
         <h2>Reels & Discover</h2>
         <button type="button" class="btn-post" id="btn-discover-upload">+ Weka Reel</button>
       </div>
-
       <div id="discover-user-reels"></div>
-
-      <div class="discover-stage">
-        <div class="discover-tabs">
-          <button type="button" class="d-tab">Following</button>
-          <button type="button" class="d-tab active">For You</button>
-        </div>
-
-        <div class="discover-meta">
-          <div class="author-info">
-            <div class="mini-avatar neon-av">N</div>
-            <div>
-              <strong>Nadia Vibes <span class="badge-check">✔</span></strong>
-              <small>📍 Arusha, Tanzania</small>
-            </div>
-          </div>
-          <p>Muziki mpya, style za mtaani, na moments kali bila kuchuja.</p>
-          <div class="post-tags">
-            <span>🎵 Afrobeats</span>
-            <span>📸 StreetStyle</span>
-            <span>⚡ Live</span>
-          </div>
-        </div>
-
-        <div class="float-rail">
-          <button type="button" class="rail-btn like-action"><span>❤️</span><small>4.8k</small></button>
-          <button type="button" class="rail-btn"><span>💬</span><small>512</small></button>
-          <button type="button" class="rail-btn save-action"><span>🔖</span><small>Save</small></button>
-          <button type="button" class="rail-btn"><span>↗️</span><small>290</small></button>
-        </div>
-      </div>
     </section>
 
     <!-- 3. UKURASA WA ALERTS / ARIFA -->
     <section id="page-alerts" class="page"></section>
 
     <!-- 4. UKURASA WA PROFILE -->
-    <section id="page-profile" class="page">
-      <div class="profile-topbar">
-        <h2>My Profile</h2>
-        <div class="profile-right-tools">
-          <span class="xp-pill">⚡ 250 XP</span>
-          <button type="button" class="tool-btn" id="profile-settings-btn">☰</button>
-        </div>
-      </div>
-
-      <div class="profile-card">
-        <div class="profile-pic-box" id="open-edit-from-pic">
-          <div class="profile-pic" id="profile-avatar-big">S</div>
-          <span class="pic-edit-badge">✎</span>
-        </div>
-
-        <h2 id="profile-name-display">Shaima User <span class="neon-check">✔</span></h2>
-        <p class="handle-text" id="profile-handle-display">@shaimabook</p>
-        <p class="bio-text" id="profile-bio-display">Building my own digital world on Shaima Book ✨</p>
-
-        <div class="metrics-row">
-          <div><strong>2.m</strong> <span>Followers</span></div>
-          <div class="divider-dot">•</div>
-          <div><strong>142</strong> <span>Following</span></div>
-          <div class="divider-dot">•</div>
-          <div><strong>18</strong> <span>Posts</span></div>
-        </div>
-
-        <div class="profile-pills">
-          <button type="button" class="p-pill active">Feed</button>
-          <button type="button" class="p-pill">⚡ Drops</button>
-          <button type="button" class="p-pill">🏆 Badges</button>
-          <button type="button" class="p-pill" id="btn-open-edit">Edit Profile</button>
-        </div>
-      </div>
-    </section>
+    <section id="page-profile" class="page"></section>
 
     <!-- 5. SEHEMU YA KUTAFUTA (SEARCH) -->
     <section id="page-search" class="page">
@@ -257,7 +168,7 @@
 
       <div class="composer-card">
         <div class="composer-top">
-          <input type="text" id="search-query-input" placeholder="Tafuta machapisho, watu, au @username..." autocomplete="off">
+          <input type="text" id="search-query-input" placeholder="Tafuta watu, namba/email, @username au machapisho..." autocomplete="off">
         </div>
       </div>
 
@@ -310,7 +221,7 @@
           </div>
           <div class="chat-messages-box" id="chat-messages-box"></div>
           <form class="chat-send-form" id="chat-send-form">
-            <input type="text" id="chat-recipient-input" placeholder="Jina au @username (hiari)">
+            <input type="text" id="chat-recipient-input" placeholder="Namba, email, jina au @username">
             <input type="text" id="chat-body-input" placeholder="Andika ujumbe..." required>
             <button type="submit" class="chat-send-btn">Tuma</button>
           </form>
@@ -364,10 +275,10 @@
     <div class="sheet-profile-preview" id="sheet-to-edit">
       <div class="mini-avatar" id="sheet-avatar">S</div>
       <div>
-        <strong id="sheet-name">Shaima User</strong>
-        <small id="sheet-handle">@shaimabook</small>
+        <strong id="sheet-name">Mtumiaji</strong>
+        <small id="sheet-handle">@username</small>
       </div>
-      <span class="menu-switch-badge" aria-label="Badili wasifu">⌄<i class="menu-notif-dot">9+</i></span>
+      <span class="menu-switch-badge" aria-label="Badili wasifu">⌄</span>
     </div>
 
     <button type="button" class="menu-quick-create" id="quick-create-page">
@@ -379,13 +290,13 @@
     <div class="menu-shortcuts-row">
       <button type="button" class="menu-shortcut-card" id="shortcut-profile">
         <div class="shortcut-thumb">⚑</div>
-        <small id="shortcut-handle-label">@shaimabook</small>
+        <small id="shortcut-handle-label">@username</small>
       </button>
     </div>
 
     <div class="menu-list-group">
       <div class="sheet-row" id="row-friends-online">
-        <span class="menu-row-left">👥 <span>Friends (17 online)</span></span>
+        <span class="menu-row-left">👥 <span>Friends</span></span>
       </div>
       <div class="sheet-row" id="row-creator-dashboard">
         <span class="menu-row-left">📊 <span>Creator Dashboard</span></span>
@@ -480,17 +391,17 @@
     <form id="edit-profile-form" class="edit-form">
       <div class="input-card">
         <label for="edit-name">Jina Kamili</label>
-        <input type="text" id="edit-name" value="Shaima User" required>
+        <input type="text" id="edit-name" required>
       </div>
 
       <div class="input-card">
         <label for="edit-handle">Username</label>
-        <input type="text" id="edit-handle" value="@shaimabook" required>
+        <input type="text" id="edit-handle" required>
       </div>
 
       <div class="input-card">
         <label for="edit-bio">Bio / Maelezo</label>
-        <input type="text" id="edit-bio" value="Building my own digital world on Shaima Book ✨">
+        <input type="text" id="edit-bio">
       </div>
 
       <button type="submit" class="btn-neon-full">Save Changes</button>
@@ -534,7 +445,7 @@
     <div class="create-post-author">
       <div class="mini-avatar" id="modal-author-avatar">S</div>
       <div>
-        <strong id="modal-author-name">Shaima User</strong>
+        <strong id="modal-author-name">Mtumiaji</strong>
         <small>🌐 Public • SHAIMA BOOK</small>
       </div>
     </div>
@@ -571,7 +482,7 @@
     </div>
   </aside>
 
-  <!-- DIRISHA LA KUWEKA STORY (PICHA + REEL + KAMERA + RECORD + MAANDISHI) -->
+  <!-- DIRISHA LA KUWEKA STORY -->
   <aside class="sheet" id="sheet-create-story">
     <div class="sheet-header">
       <button type="button" class="tool-btn" id="close-create-story" aria-label="Funga">✕</button>
@@ -582,7 +493,7 @@
     <div class="create-post-author">
       <div class="mini-avatar" id="story-author-avatar">S</div>
       <div>
-        <strong id="story-author-name">Shaima User</strong>
+        <strong id="story-author-name">Mtumiaji</strong>
         <small>✨ Story • Inaonekana na crew yako</small>
       </div>
     </div>
@@ -726,7 +637,7 @@
     </div>
   </div>
 
-  <!-- STORY VIEWER MODAL (MTINDO WA STORY VIEWER + VIEWERS) -->
+  <!-- STORY VIEWER MODAL -->
   <div class="story-viewer-modal" id="story-viewer-modal" hidden>
     <div class="story-viewer-backdrop" id="close-story-viewer-backdrop"></div>
 
@@ -739,7 +650,7 @@
         <div class="story-viewer-author">
           <div class="mini-avatar" id="story-viewer-avatar">S</div>
           <div>
-            <strong id="story-viewer-author-name">Shaima User</strong>
+            <strong id="story-viewer-author-name">Mtumiaji</strong>
             <small id="story-viewer-time">Sasa hivi</small>
           </div>
         </div>
@@ -758,7 +669,7 @@
       <div class="fb-story-bottom">
         <div class="fb-viewers-header">
           <span class="fb-eye-icon">👁️</span>
-          <strong id="story-viewers-count">2 viewers</strong>
+          <strong id="story-viewers-count">0 viewers</strong>
         </div>
 
         <div class="fb-story-footer-row">
