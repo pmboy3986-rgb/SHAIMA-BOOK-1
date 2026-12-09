@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0c10">
+  <title>SHAIMA BOOK — Your World. Your Vibe.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo-box">S</div>
+      <h1 class="splash-title">shaima<span>book.</span></h1>
+      <p class="splash-tagline">YOUR WORLD. YOUR VIBE.</p>
+      <div class="splash-loader">
+        <div class="splash-spinner"></div>
+        <span>LOADING please wait...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-lockup auth-brand">
+        <div class="logo-mark">S</div>
+        <div class="brand-copy">
+          <h1>shaima<span>book.</span></h1>
+          <p>YOUR WORLD. YOUR VIBE.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login">Log In</button>
+        <button type="button" class="auth-tab" id="tab-signup">Sign Up</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="input-card">
+          <label for="login-identifier">Simu, Email au Username</label>
+          <input type="text" id="login-identifier" placeholder="mfano: @shaimabook au 0712345678" required>
+        </div>
+        <div class="input-card">
+          <label for="login-password">Nywila (Password)</label>
+          <input type="password" id="login-password" placeholder="Weka nywila yako" required>
+        </div>
+        <p class="auth-error" id="auth-error-msg" hidden></p>
+        <button type="submit" class="btn-neon-full">Ingia (Log In)</button>
+      </form>
+
+      <form id="signup-form" class="auth-form" hidden>
+        <div class="input-card">
+          <label for="signup-name">Jina Kamili</label>
+          <input type="text" id="signup-name" placeholder="Mfano: Shaima Juma" required>
+        </div>
+        <div class="input-card">
+          <label for="signup-handle">Username</label>
+          <input type="text" id="signup-handle" placeholder="Mfano: @shaimajuma" required>
+        </div>
+        <div class="input-card">
+          <label for="signup-password">Tengeneza Nywila</label>
+          <input type="password" id="signup-password" placeholder="Angalau herufi 4" minlength="4" required>
+        </div>
+        <p class="auth-error" id="signup-error-msg" hidden></p>
+        <button type="submit" class="btn-neon-full">Jisajili (Create Account)</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- HEADER YA JUU -->
+  <header class="app-header" id="app-header">
+    <div class="brand-lockup">
+      <div class="logo-mark">S</div>
+      <div class="brand-copy">
+        <h1>shaima<span>book.</span></h1>
+        <p>YOUR WORLD. YOUR VIBE.</p>
+      </div>
+    </div>
+
+    <div class="header-tools">
+      <button type="button" class="tool-btn" id="open-search" aria-label="Tafuta">🔍</button>
+      <button type="button" class="tool-btn" id="open-dm" aria-label="Ujumbe">
+        💬
+        <span class="live-dot"></span>
+      </button>
+      <button type="button" class="tool-btn" id="open-settings" aria-label="Menu na Mipangilio">☰</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+
+    <!-- 1. UKURASA WA HOME / FEED -->
+    <section id="page-home" class="page active">
+      <!-- Stories Strip -->
+      <div class="stories-wrap">
+        <div class="stories-scroller" id="stories-scroller">
+          <button type="button" class="story-card add-card" id="btn-add-story">
+            <div class="story-ring add-ring">＋</div>
+            <span>Weka Status</span>
+          </button>
+
+          <button type="button" class="story-card">
+            <div class="story-ring vibe-ring">
+              <div class="story-avatar" style="background: linear-gradient(135deg, #1769ff, #00e5ff);">A</div>
+            </div>
+            <span>Amina</span>
+          </button>
+
+          <button type="button" class="story-card">
+            <div class="story-ring vibe-ring">
+              <div class="story-avatar" style="background: linear-gradient(135deg, #ff3cac, #784ba0);">J</div>
+            </div>
+            <span>Juma</span>
+          </button>
+
+          <button type="button" class="story-card">
+            <div class="story-ring vibe-ring">
+              <div class="story-avatar" style="background: linear-gradient(135deg, #10b981, #d4ff00); color: #090a0d;">Z</div>
+            </div>
+            <span>Zainab</span>
+          </button>
+
+          <button type="button" class="story-card">
+            <div class="story-ring">
+              <div class="story-avatar" style="background: #242836;">K</div>
+            </div>
+            <span>Kelvin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Composer Card -->
+      <div class="composer-card">
+        <div class="composer-top">
+          <div class="mini-avatar" id="composer-avatar">S</div>
+          <input type="text" id="post-text-input" placeholder="Una vibe gani leo? Shiriki na crew yako..." autocomplete="off">
+        </div>
+
+        <input type="file" id="post-image-input" accept="image/*" hidden>
+        <input type="file" id="post-reel-input" accept="video/*" hidden>
+
+        <div id="media-preview-box" class="media-preview-box" hidden>
+          <img id="preview-image" class="preview-media" alt="Muonekano wa picha" hidden>
+          <video id="preview-video" class="preview-media" controls playsinline hidden></video>
+          <button type="button" class="remove-media-btn" id="btn-remove-media">✕ Ondoa</button>
+        </div>
+
+        <div class="composer-actions">
+          <button type="button" class="chip-btn" id="btn-pick-photo">🖼️ Picha</button>
+          <button type="button" class="chip-btn" id="btn-pick-reel">🎬 Reel</button>
+          <button type="button" class="chip-btn" id="btn-open-camera">📷 Kamera</button>
+          <button type="button" class="chip-btn" id="btn-open-record">⏺️ Record</button>
+          <button type="button" class="chip-btn" id="btn-add-tag">🏷️ #Tag</button>
+          <button type="button" class="btn-post" id="btn-publish-post">Post Now</button>
+        </div>
+      </div>
+
+      <!-- Feed Header -->
+      <div class="feed-bar">
+        <h2>Machapisho ya hivi karibuni</h2>
+        <span class="vibe-pill">🔥 Trending</span>
+      </div>
+
+      <!-- Posts Container -->
+      <div class="feed-list" id="feed-list"></div>
+    </section>
+
+    <!-- 2. UKURASA WA DISCOVER / REELS -->
+    <section id="page-discover" class="page">
+      <div class="discover-header-bar">
+        <h2>Reels & Discover</h2>
+        <button type="button" class="btn-post" id="btn-discover-upload">+ Weka Reel</button>
+      </div>
+
+      <div id="discover-user-reels"></div>
+
+      <div class="discover-stage">
+        <div class="discover-tabs">
+          <button type="button" class="d-tab">Following</button>
+          <button type="button" class="d-tab active">For You</button>
+        </div>
+
+        <div class="discover-meta">
+          <div class="author-info">
+            <div class="mini-avatar neon-av">N</div>
+            <div>
+              <strong>Nadia Vibes <span class="badge-check">✔</span></strong>
+              <small>📍 Arusha, Tanzania</small>
+            </div>
+          </div>
+          <p>Muziki mpya, style za mtaani, na moments kali bila kuchuja.</p>
+          <div class="post-tags">
+            <span>🎵 Afrobeats</span>
+            <span>📸 StreetStyle</span>
+            <span>⚡ Live</span>
+          </div>
+        </div>
+
+        <div class="float-rail">
+          <button type="button" class="rail-btn like-action"><span>❤️</span><small>4.8k</small></button>
+          <button type="button" class="rail-btn"><span>💬</span><small>512</small></button>
+          <button type="button" class="rail-btn save-action"><span>🔖</span><small>Save</small></button>
+          <button type="button" class="rail-btn"><span>↗️</span><small>290</small></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. UKURASA WA ALERTS / ARIFA -->
+    <section id="page-alerts" class="page"></section>
+
+    <!-- 4. UKURASA WA PROFILE -->
+    <section id="page-profile" class="page">
+      <div class="profile-topbar">
+        <h2>My Profile</h2>
+        <div class="profile-right-tools">
+          <span class="xp-pill">⚡ 250 XP</span>
+          <button type="button" class="tool-btn" id="profile-settings-btn">☰</button>
+        </div>
+      </div>
+
+      <div class="profile-card">
+        <div class="profile-pic-box" id="open-edit-from-pic">
+          <div class="profile-pic" id="profile-avatar-big">S</div>
+          <span class="pic-edit-badge">✎</span>
+        </div>
+
+        <h2 id="profile-name-display">Shaima User <span class="neon-check">✔</span></h2>
+        <p class="handle-text" id="profile-handle-display">@shaimabook</p>
+        <p class="bio-text" id="profile-bio-display">Building my own digital world on Shaima Book ✨</p>
+
+        <div class="metrics-row">
+          <div><strong>2.m</strong> <span>Followers</span></div>
+          <div class="divider-dot">•</div>
+          <div><strong>142</strong> <span>Following</span></div>
+          <div class="divider-dot">•</div>
+          <div><strong>18</strong> <span>Posts</span></div>
+        </div>
+
+        <div class="profile-pills">
+          <button type="button" class="p-pill active">Feed</button>
+          <button type="button" class="p-pill">⚡ Drops</button>
+          <button type="button" class="p-pill">🏆 Badges</button>
+          <button type="button" class="p-pill" id="btn-open-edit">Edit Profile</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SEHEMU YA KUTAFUTA (SEARCH) -->
+    <section id="page-search" class="page">
+      <div class="profile-topbar">
+        <h2>🔍 Tafuta</h2>
+        <button type="button" class="tool-btn" id="close-search-page">✕</button>
+      </div>
+
+      <div class="composer-card">
+        <div class="composer-top">
+          <input type="text" id="search-query-input" placeholder="Tafuta machapisho, watu, au @username..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="feed-bar">
+        <h2>Matokeo ya Utafutaji</h2>
+      </div>
+
+      <div class="feed-list" id="search-results-list">
+        <p style="opacity:0.7;font-size:13px;">Andika neno hapo juu kuanza kutafuta.</p>
+      </div>
+    </section>
+
+    <!-- 6. SEHEMU YA CHATS / UJUMBE -->
+    <section id="page-sms" class="page">
+      <div class="chat-inbox-shell">
+        <div class="chat-topbar">
+          <div class="chat-topbar-left">
+            <button type="button" class="chat-icon-btn" id="close-sms-page" aria-label="Rudi">‹</button>
+            <h2>Chats</h2>
+          </div>
+          <div class="chat-topbar-right">
+            <button type="button" class="chat-icon-btn" id="chat-settings-btn" aria-label="Mipangilio">⚙</button>
+            <button type="button" class="chat-icon-btn" id="chat-new-btn" aria-label="Ujumbe mpya">✎</button>
+          </div>
+        </div>
+
+        <div class="chat-search-wrap">
+          <div class="chat-search-box">
+            <span class="chat-search-icon">🔍</span>
+            <input type="search" id="chat-search-input" placeholder="Search" autocomplete="off">
+          </div>
+          <button type="button" class="chat-filter-ring" id="chat-ring-filter" aria-label="Kichujio"></button>
+        </div>
+
+        <div class="notes-strip" id="notes-strip"></div>
+
+        <div class="chat-tabs" role="tablist">
+          <button type="button" class="chat-tab active" data-tab="inbox">Inbox</button>
+          <button type="button" class="chat-tab" data-tab="unread">Unread</button>
+          <button type="button" class="chat-tab" data-tab="marketplace">Marketplace</button>
+          <button type="button" class="chat-tab" data-tab="communities">Communities</button>
+        </div>
+
+        <div class="thread-list" id="thread-list"></div>
+
+        <div class="chat-composer-panel" id="chat-composer-panel" hidden>
+          <div class="chat-composer-head">
+            <strong id="chat-active-target">Ujumbe Mpya</strong>
+            <button type="button" class="chat-mini-close" id="chat-close-panel">✕</button>
+          </div>
+          <div class="chat-messages-box" id="chat-messages-box"></div>
+          <form class="chat-send-form" id="chat-send-form">
+            <input type="text" id="chat-recipient-input" placeholder="Jina au @username (hiari)">
+            <input type="text" id="chat-body-input" placeholder="Andika ujumbe..." required>
+            <button type="submit" class="chat-send-btn">Tuma</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- MWONEKANO WA NDANI YA CHATI (CHAT THREAD VIEW) -->
+    <div class="chat-thread-view" id="chat-thread-view" hidden>
+      <div class="thread-view-header">
+        <div class="thread-view-left">
+          <button type="button" class="thread-back-btn" id="thread-back-btn" aria-label="Rudi kwenye Chats">←</button>
+          <div class="thread-view-av" id="thread-view-avatar">C</div>
+          <div class="thread-view-meta">
+            <strong id="thread-view-name">Contact</strong>
+            <small id="thread-view-status">Active now</small>
+          </div>
+        </div>
+        <div class="thread-view-actions">
+          <button type="button" class="thread-call-btn" id="thread-audio-btn" aria-label="Simu ya sauti">📞</button>
+          <button type="button" class="thread-call-btn" id="thread-video-btn" aria-label="Simu ya video">🎥</button>
+        </div>
+      </div>
+
+      <div class="thread-messages-stream" id="thread-messages-stream"></div>
+
+      <form class="thread-bottom-bar" id="thread-compose-form">
+        <button type="button" class="thread-media-btn" id="thread-cam-btn" aria-label="Kamera">📷</button>
+        <button type="button" class="thread-media-btn" id="thread-img-btn" aria-label="Picha">🖼️</button>
+        <button type="button" class="thread-media-btn" id="thread-mic-btn" aria-label="Sauti">🎤</button>
+
+        <div class="thread-input-pill">
+          <input type="text" id="thread-message-input" placeholder="Message" autocomplete="off">
+          <button type="button" class="thread-emoji-btn" id="thread-emoji-btn" aria-label="Emoji">☺</button>
+        </div>
+
+        <button type="submit" class="thread-submit-btn" id="thread-submit-btn" aria-label="Tuma au Like">👍</button>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- MODAL / DRAWER: MENU & SETTINGS -->
+  <aside class="sheet" id="sheet-settings">
+    <div class="sheet-header">
+      <button type="button" class="tool-btn" id="close-settings" aria-label="Rudi">←</button>
+      <h3>Menu</h3>
+      <button type="button" class="tool-btn" id="menu-search-btn" aria-label="Tafuta">🔍</button>
+    </div>
+
+    <div class="sheet-profile-preview" id="sheet-to-edit">
+      <div class="mini-avatar" id="sheet-avatar">S</div>
+      <div>
+        <strong id="sheet-name">Shaima User</strong>
+        <small id="sheet-handle">@shaimabook</small>
+      </div>
+      <span class="menu-switch-badge" aria-label="Badili wasifu">⌄<i class="menu-notif-dot">9+</i></span>
+    </div>
+
+    <button type="button" class="menu-quick-create" id="quick-create-page">
+      <span>＋</span>
+      <span>Create Shaima Page</span>
+    </button>
+
+    <div class="menu-section-title">Your shortcuts</div>
+    <div class="menu-shortcuts-row">
+      <button type="button" class="menu-shortcut-card" id="shortcut-profile">
+        <div class="shortcut-thumb">⚑</div>
+        <small id="shortcut-handle-label">@shaimabook</small>
+      </button>
+    </div>
+
+    <div class="menu-list-group">
+      <div class="sheet-row" id="row-friends-online">
+        <span class="menu-row-left">👥 <span>Friends (17 online)</span></span>
+      </div>
+      <div class="sheet-row" id="row-creator-dashboard">
+        <span class="menu-row-left">📊 <span>Creator Dashboard</span></span>
+      </div>
+      <div class="sheet-row" id="row-shaima-ai">
+        <span class="menu-row-left">✳️ <span>Shaima AI</span></span>
+      </div>
+      <div class="sheet-row" id="row-saved-items">
+        <span class="menu-row-left">🔖 <span>Saved</span></span>
+      </div>
+      <div class="sheet-row" id="row-memories">
+        <span class="menu-row-left">🕒 <span>Memories</span></span>
+      </div>
+    </div>
+
+    <div class="menu-list-group" id="extra-menu-group" hidden>
+      <div class="sheet-row" id="row-edit-profile">
+        <span class="menu-row-left">✏️ <span>Hariri Wasifu (Edit Profile)</span></span>
+        <span class="chev">›</span>
+      </div>
+      <div class="sheet-row" id="row-clear-posts">
+        <span class="menu-row-left">🗑️ <span>Futa Machapisho Niliyopost</span></span>
+        <span class="chev">›</span>
+      </div>
+    </div>
+
+    <button type="button" class="menu-see-more-btn" id="btn-see-more-menu">See more</button>
+
+    <div class="menu-divider"></div>
+
+    <div class="menu-accordion">
+      <button type="button" class="menu-accordion-btn" id="toggle-help" aria-expanded="false">
+        <span class="menu-row-left">❓ <span>Help and support</span></span>
+        <span class="chev" id="help-chevron">⌄</span>
+      </button>
+      <div class="menu-accordion-panel" id="panel-help" hidden>
+        <div class="sheet-row" id="row-help-center">
+          <span>Kituo cha Msaada (Help Center)</span>
+          <span class="chev">›</span>
+        </div>
+        <div class="sheet-row" id="row-report-issue">
+          <span>Ripoti Tatizo kwenye App</span>
+          <span class="chev">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-accordion">
+      <button type="button" class="menu-accordion-btn" id="toggle-privacy-section" aria-expanded="true">
+        <span class="menu-row-left">⚙️ <span>Settings and privacy</span></span>
+        <span class="chev" id="privacy-chevron">⌃</span>
+      </button>
+
+      <div class="menu-accordion-panel" id="panel-privacy-section">
+        <div class="sheet-group">
+          <div class="sheet-row">
+            <span>🌙 Dark Mode</span>
+            <label class="toggle">
+              <input type="checkbox" id="dark-switch" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="sheet-row">
+            <span>🔔 Arifa za Papo Hapo</span>
+            <label class="toggle">
+              <input type="checkbox" id="notif-switch" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="sheet-row" id="row-language">
+            <span>🌐 Lugha</span>
+            <small id="lang-label" style="opacity:0.75; margin-left:auto; margin-right:8px;">Kiswahili</small>
+            <span class="chev">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-light-pill" id="btn-logout-demo">Log Out</button>
+  </aside>
+
+  <!-- MODAL / DRAWER: EDIT PROFILE -->
+  <aside class="sheet" id="sheet-edit">
+    <div class="sheet-header">
+      <button type="button" class="tool-btn" id="close-edit" aria-label="Rudi">←</button>
+      <h3>Edit Profile</h3>
+      <span style="width:38px;"></span>
+    </div>
+
+    <form id="edit-profile-form" class="edit-form">
+      <div class="input-card">
+        <label for="edit-name">Jina Kamili</label>
+        <input type="text" id="edit-name" value="Shaima User" required>
+      </div>
+
+      <div class="input-card">
+        <label for="edit-handle">Username</label>
+        <input type="text" id="edit-handle" value="@shaimabook" required>
+      </div>
+
+      <div class="input-card">
+        <label for="edit-bio">Bio / Maelezo</label>
+        <input type="text" id="edit-bio" value="Building my own digital world on Shaima Book ✨">
+      </div>
+
+      <button type="submit" class="btn-neon-full">Save Changes</button>
+    </form>
+  </aside>
+
+  <!-- MENU YA ALAMA YA PLUS (+) KAMA FACEBOOK -->
+  <div class="create-menu-backdrop" id="create-menu-modal" hidden>
+    <div class="create-menu-card" role="menu" aria-label="Unda kitu kipya">
+      <button type="button" class="create-menu-item" id="menu-act-post">
+        <span class="cm-icon">📝</span>
+        <span>Post</span>
+      </button>
+      <button type="button" class="create-menu-item" id="menu-act-story">
+        <span class="cm-icon">➕</span>
+        <span>Story</span>
+      </button>
+      <button type="button" class="create-menu-item" id="menu-act-reel">
+        <span class="cm-icon">🎬</span>
+        <span>Reel</span>
+      </button>
+      <button type="button" class="create-menu-item" id="menu-act-live">
+        <span class="cm-icon">📹</span>
+        <span>Live</span>
+      </button>
+      <button type="button" class="create-menu-item" id="menu-act-note">
+        <span class="cm-icon">💬</span>
+        <span>Note</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- DIRISHA KAMILI LA KUUNDA POST (CREATE POST SHEET) -->
+  <aside class="sheet" id="sheet-create-post">
+    <div class="sheet-header">
+      <button type="button" class="tool-btn" id="close-create-post" aria-label="Funga">✕</button>
+      <h3>Create Post</h3>
+      <button type="button" class="btn-post" id="modal-publish-btn">Post</button>
+    </div>
+
+    <div class="create-post-author">
+      <div class="mini-avatar" id="modal-author-avatar">S</div>
+      <div>
+        <strong id="modal-author-name">Shaima User</strong>
+        <small>🌐 Public • SHAIMA BOOK</small>
+      </div>
+    </div>
+
+    <textarea id="modal-post-textarea" class="modal-post-textarea" rows="5" placeholder="Unafikiria nini leo? Andika hapa au ongeza picha/video..."></textarea>
+
+    <div id="modal-media-preview" class="media-preview-box" hidden>
+      <img id="modal-preview-img" class="preview-media" alt="Muonekano wa picha" hidden>
+      <video id="modal-preview-vid" class="preview-media" controls playsinline hidden></video>
+      <button type="button" class="remove-media-btn" id="modal-remove-media">✕ Ondoa</button>
+    </div>
+
+    <div class="create-post-tools">
+      <button type="button" class="create-tool-row" id="modal-pick-photo">
+        <span>🖼️</span>
+        <span>Photo / Picha kutoka kwenye simu</span>
+      </button>
+      <button type="button" class="create-tool-row" id="modal-pick-reel">
+        <span>🎬</span>
+        <span>Reel / Video fupi</span>
+      </button>
+      <button type="button" class="create-tool-row" id="modal-open-camera">
+        <span>📷</span>
+        <span>Kamera ya Moja kwa Moja (Picha + Filter)</span>
+      </button>
+      <button type="button" class="create-tool-row" id="modal-open-record">
+        <span>⏺️</span>
+        <span>Record Video ya Moja kwa Moja</span>
+      </button>
+      <button type="button" class="create-tool-row" id="modal-add-tag">
+        <span>🏷️</span>
+        <span>Ongeza #Tag</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- DIRISHA LA KUWEKA STORY (PICHA + REEL + KAMERA + RECORD + MAANDISHI) -->
+  <aside class="sheet" id="sheet-create-story">
+    <div class="sheet-header">
+      <button type="button" class="tool-btn" id="close-create-story" aria-label="Funga">✕</button>
+      <h3>Create Story</h3>
+      <button type="button" class="btn-post" id="story-publish-btn">Share Story</button>
+    </div>
+
+    <div class="create-post-author">
+      <div class="mini-avatar" id="story-author-avatar">S</div>
+      <div>
+        <strong id="story-author-name">Shaima User</strong>
+        <small>✨ Story • Inaonekana na crew yako</small>
+      </div>
+    </div>
+
+    <textarea id="story-text-input" class="modal-post-textarea" rows="3" placeholder="Andika ujumbe mfupi wa Story yako (hiari)..."></textarea>
+
+    <div id="story-media-preview" class="media-preview-box" hidden>
+      <img id="story-preview-img" class="preview-media" alt="Muonekano wa picha ya Story" hidden>
+      <video id="story-preview-vid" class="preview-media" controls playsinline hidden></video>
+      <button type="button" class="remove-media-btn" id="story-remove-media">✕ Ondoa</button>
+    </div>
+
+    <div class="create-post-tools">
+      <button type="button" class="create-tool-row" id="story-pick-photo">
+        <span>🖼️</span>
+        <span>Weka Picha kwenye Story</span>
+      </button>
+      <button type="button" class="create-tool-row" id="story-pick-reel">
+        <span>🎬</span>
+        <span>Weka Video / Reel kwenye Story</span>
+      </button>
+      <button type="button" class="create-tool-row" id="story-open-camera">
+        <span>📷</span>
+        <span>Piga Picha na Kamera (Story)</span>
+      </button>
+      <button type="button" class="create-tool-row" id="story-open-record">
+        <span>⏺️</span>
+        <span>Record Video ya Story</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MODAL YA KAMERA & RECORD YA MOJA KWA MOJA -->
+  <div id="shaima-camera-record-modal" hidden style="position:fixed;inset:0;z-index:10050;background:#06070a;display:none;flex-direction:column;justify-content:space-between;padding:14px;box-sizing:border-box;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <strong id="cam-rec-title" style="color:#fff;font-size:14px;">📷 Kamera & Record</strong>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="cam-flip-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">🔄 Geuza</button>
+        <button type="button" id="cam-close-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:16px;background:#000;margin:10px 0;position:relative;">
+      <video id="cam-rec-video" autoplay playsinline muted style="width:100%;height:100%;max-height:62vh;object-fit:cover;display:block;"></video>
+      <span id="cam-rec-timer" hidden style="position:absolute;top:12px;left:12px;background:#e11d48;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">● REC 00s</span>
+    </div>
+
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;" id="cam-filters-bar">
+      <button type="button" class="shaima-reels-subtab active" data-cam-filter="none" style="font-size:11.5px;padding:6px 10px;">Normal</button>
+      <button type="button" class="shaima-reels-subtab" data-cam-filter="brightness(1.12) contrast(1.08)" style="font-size:11.5px;padding:6px 10px;">Bright</button>
+      <button type="button" class="shaima-reels-subtab" data-cam-filter="saturate(1.38) contrast(1.06)" style="font-size:11.5px;padding:6px 10px;">Vivid</button>
+      <button type="button" class="shaima-reels-subtab" data-cam-filter="sepia(0.35) contrast(1.05)" style="font-size:11.5px;padding:6px 10px;">Warm</button>
+      <button type="button" class="shaima-reels-subtab" data-cam-filter="grayscale(1) contrast(1.2)" style="font-size:11.5px;padding:6px 10px;">B&amp;W</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button type="button" id="cam-snap-photo-btn" class="fb-pro-btn-primary" style="padding:11px;font-size:13px;">📸 Piga Picha</button>
+      <button type="button" id="cam-toggle-record-btn" style="padding:11px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">⏺️ Anza Record</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" aria-label="Urambazaji mkuu">
+    <button type="button" class="nav-item active" data-target="page-home">
+      <span>🏠</span>
+      <small>Home</small>
+    </button>
+    <button type="button" class="nav-item" data-target="page-discover">
+      <span>🎬</span>
+      <small>Discover</small>
+    </button>
+    <button type="button" class="nav-item nav-create" id="bottom-create-btn" aria-label="Chapisha">
+      <span>＋</span>
+    </button>
+    <button type="button" class="nav-item" id="bottom-alerts-btn" data-target="page-alerts">
+      <span>🔔</span>
+      <small>Alerts</small>
+    </button>
+    <button type="button" class="nav-item" data-target="page-profile">
+      <span>👤</span>
+      <small>Profile</small>
+    </button>
+  </nav>
+
+  <!-- SHARE MODAL -->
+  <div class="share-modal" id="share-modal" hidden>
+    <div class="share-box">
+      <div class="share-head">
+        <h3>Shiriki Chapisho</h3>
+        <button type="button" class="tool-btn" id="close-share-modal">✕</button>
+      </div>
+
+      <p class="share-preview" id="share-preview-text"></p>
+
+      <div class="share-grid">
+        <a class="share-app-btn wa" id="share-opt-whatsapp" target="_blank" rel="noopener">
+          <span>💬</span>
+          <small>WhatsApp</small>
+        </a>
+        <a class="share-app-btn tg" id="share-opt-telegram" target="_blank" rel="noopener">
+          <span>✈️</span>
+          <small>Telegram</small>
+        </a>
+        <a class="share-app-btn fb" id="share-opt-facebook" target="_blank" rel="noopener">
+          <span>📘</span>
+          <small>Facebook</small>
+        </a>
+        <a class="share-app-btn x" id="share-opt-x" target="_blank" rel="noopener">
+          <span>𝕏</span>
+          <small>X / Post</small>
+        </a>
+        <a class="share-app-btn sms" id="share-opt-sms">
+          <span>📩</span>
+          <small>SMS</small>
+        </a>
+        <a class="share-app-btn mail" id="share-opt-email">
+          <span>✉️</span>
+          <small>Email</small>
+        </a>
+        <button type="button" class="share-app-btn copy" id="share-opt-copy-link">
+          <span>🔗</span>
+          <small>Copy Link</small>
+        </button>
+        <button type="button" class="share-app-btn copy" id="share-opt-copy-text">
+          <span>📋</span>
+          <small>Copy Text</small>
+        </button>
+      </div>
+
+      <input type="text" class="share-link-input" id="share-link-field" readonly>
+    </div>
+  </div>
+
+  <!-- IMAGE VIEWER / LIGHTBOX -->
+  <div class="image-viewer-modal" id="image-viewer-modal" hidden>
+    <div class="image-viewer-backdrop" id="close-image-viewer"></div>
+    <div class="image-viewer-box">
+      <button type="button" class="image-viewer-close" id="btn-close-viewer" aria-label="Funga">✕</button>
+      <img id="viewer-full-image" src="" alt="Muonekano kamili wa picha">
+      <p id="viewer-caption" class="image-viewer-caption"></p>
+    </div>
+  </div>
+
+  <!-- STORY VIEWER MODAL (MTINDO WA STORY VIEWER + VIEWERS) -->
+  <div class="story-viewer-modal" id="story-viewer-modal" hidden>
+    <div class="story-viewer-backdrop" id="close-story-viewer-backdrop"></div>
+
+    <div class="fb-story-frame">
+      <div class="fb-story-progress-track">
+        <div class="fb-story-progress-fill" id="story-progress-fill"></div>
+      </div>
+
+      <div class="fb-story-top">
+        <div class="story-viewer-author">
+          <div class="mini-avatar" id="story-viewer-avatar">S</div>
+          <div>
+            <strong id="story-viewer-author-name">Shaima User</strong>
+            <small id="story-viewer-time">Sasa hivi</small>
+          </div>
+        </div>
+
+        <div class="fb-story-top-actions">
+          <button type="button" class="btn-remove-photo" id="btn-delete-story" hidden>🗑️ Futa</button>
+          <button type="button" class="fb-story-icon-btn" id="btn-close-story-viewer" aria-label="Funga">✕</button>
+        </div>
+      </div>
+
+      <div class="fb-story-body">
+        <div class="story-viewer-stage" id="story-viewer-stage"></div>
+        <p id="story-viewer-caption" class="fb-story-caption"></p>
+      </div>
+
+      <div class="fb-story-bottom">
+        <div class="fb-viewers-header">
+          <span class="fb-eye-icon">👁️</span>
+          <strong id="story-viewers-count">2 viewers</strong>
+        </div>
+
+        <div class="fb-story-footer-row">
+          <div class="fb-viewers-list" id="story-viewers-list"></div>
+
+          <div class="fb-story-actions">
+            <button type="button" class="fb-foot-btn" id="story-act-add-new">
+              <span>⊕</span>
+              <small>Add New</small>
+            </button>
+            <button type="button" class="fb-foot-btn" id="story-act-highlight">
+              <span>♡</span>
+              <small>Highlight</small>
+            </button>
+            <button type="button" class="fb-foot-btn" id="story-act-share">
+              <span>↗</span>
+              <small>Share</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
