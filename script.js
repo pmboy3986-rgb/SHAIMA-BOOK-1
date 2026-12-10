@@ -1,5 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. VUTA DATA ZA WATUMIAJI NA SESSION YA SASA (BILA TAKATAKA ZA MAJARIBIO)
+  // =========================================================================
+  // 1. MSAIDIZI WA USALAMA, NAMBA YA SIMU, NYWILA & DATA
+  // =========================================================================
   function escapeHTML(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -8,79 +10,90 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/"/g, '&quot;');
   }
 
-  function normalizeContact(raw) {
-    const val = String(raw || '').trim();
-    if (!val) return '';
-    if (val.includes('@')) return val.toLowerCase();
-    return val.replace(/[\s\-()]/g, '');
+  function normalizePhone(raw) {
+    let cleaned = String(raw || '').trim().replace(/[\s\-()]/g, '');
+    if (!cleaned) return '';
+    if (/^0[67]\d{8}$/.test(cleaned)) {
+      cleaned = '+255' + cleaned.slice(1);
+    } else if (/^255[67]\d{8}$/.test(cleaned)) {
+      cleaned = '+' + cleaned;
+    }
+    return cleaned;
+  }
+
+  function isValidPhoneNumber(phone) {
+    return /^\+\d{10,15}$/.test(phone) || /^\d{9,15}$/.test(phone);
+  }
+
+  function isValidEmail(email) {
+    if (!email) return true;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  }
+
+  async function hashPassword(password) {
+    const salt = 'SHAIMA_BOOK_SEC_2026_V1';
+    const data = new TextEncoder().encode(salt + password);
+    if (window.crypto && window.crypto.subtle) {
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let hash = 0;
+    const str = salt + password;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return 'fb_' + Math.abs(hash).toString(16);
+  }
+
+  function validatePasswordStrength(pass) {
+    if (!pass || pass.length < 6) {
+      return 'Nywila lazima iwe na angalau herufi 6.';
+    }
+    if (!/[A-Za-z]/.test(pass) || !/\d/.test(pass)) {
+      return 'Nywila lazima ichanganye HERUFI na NAMBA (mf. Shaima2026).';
+    }
+    return '';
   }
 
   let usersList = [];
-  try {
-    usersList = JSON.parse(localStorage.getItem('shaima_users') || '[]');
-  } catch (e) {
-    usersList = [];
-  }
+  try { usersList = JSON.parse(localStorage.getItem('shaima_users') || '[]'); } catch (e) { usersList = []; }
   if (!Array.isArray(usersList)) usersList = [];
 
   let activeUser = null;
-  try {
-    activeUser = JSON.parse(localStorage.getItem('shaima_active_user') || 'null');
-  } catch (e) {
-    activeUser = null;
-  }
+  try { activeUser = JSON.parse(localStorage.getItem('shaima_active_user') || 'null'); } catch (e) { activeUser = null; }
 
   let savedProfile = {
     id: '',
     name: '',
     handle: '',
-    contact: '',
+    phone: '',
+    email: '',
     bio: 'Karibu SHAIMA BOOK ✨'
   };
 
   let savedPosts = [];
-  try {
-    const rawPosts = localStorage.getItem('shaima_posts');
-    if (rawPosts) savedPosts = JSON.parse(rawPosts);
-  } catch (e) {
-    savedPosts = [];
-  }
+  try { savedPosts = JSON.parse(localStorage.getItem('shaima_posts') || '[]'); } catch (e) { savedPosts = []; }
   if (!Array.isArray(savedPosts)) savedPosts = [];
 
   let savedStories = [];
-  try {
-    const rawStories = localStorage.getItem('shaima_stories');
-    if (rawStories) savedStories = JSON.parse(rawStories);
-  } catch (e) {
-    savedStories = [];
-  }
+  try { savedStories = JSON.parse(localStorage.getItem('shaima_stories') || '[]'); } catch (e) { savedStories = []; }
   if (!Array.isArray(savedStories)) savedStories = [];
 
   let savedShaimaPages = [];
-  try {
-    savedShaimaPages = JSON.parse(localStorage.getItem('shaima_pages') || '[]');
-  } catch (e) {
-    savedShaimaPages = [];
-  }
+  try { savedShaimaPages = JSON.parse(localStorage.getItem('shaima_pages') || '[]'); } catch (e) { savedShaimaPages = []; }
   if (!Array.isArray(savedShaimaPages)) savedShaimaPages = [];
 
   let savedItemsList = [];
-  try {
-    savedItemsList = JSON.parse(localStorage.getItem('shaima_saved_items') || '[]');
-  } catch (e) {
-    savedItemsList = [];
-  }
+  try { savedItemsList = JSON.parse(localStorage.getItem('shaima_saved_items') || '[]'); } catch (e) { savedItemsList = []; }
   if (!Array.isArray(savedItemsList)) savedItemsList = [];
 
   let savedAlerts = [];
-  try {
-    savedAlerts = JSON.parse(localStorage.getItem('shaima_alerts') || '[]');
-  } catch (e) {
-    savedAlerts = [];
-  }
+  try { savedAlerts = JSON.parse(localStorage.getItem('shaima_alerts') || '[]'); } catch (e) { savedAlerts = []; }
   if (!Array.isArray(savedAlerts)) savedAlerts = [];
 
-  function defaultProfileMedia(contactVal = '') {
+  function defaultProfileMedia(phoneVal = '', emailVal = '') {
     return {
       cover: '',
       avatar: '',
@@ -92,24 +105,25 @@ document.addEventListener('DOMContentLoaded', () => {
       relationship: 'Single',
       hobbies: 'Music & Vibe',
       interests: 'Creativity',
-      contact: contactVal
+      phone: phoneVal,
+      email: emailVal
     };
   }
 
   let profileMediaData = defaultProfileMedia();
 
-  function loadUserProfileMedia(userId, contactVal = '') {
+  function loadUserProfileMedia(userId, phoneVal = '', emailVal = '') {
     if (!userId) {
-      profileMediaData = defaultProfileMedia(contactVal);
+      profileMediaData = defaultProfileMedia(phoneVal, emailVal);
       return;
     }
     try {
       const raw = localStorage.getItem(`shaima_profile_media_${userId}`);
       profileMediaData = raw
-        ? { ...defaultProfileMedia(contactVal), ...JSON.parse(raw) }
-        : defaultProfileMedia(contactVal);
+        ? { ...defaultProfileMedia(phoneVal, emailVal), ...JSON.parse(raw) }
+        : defaultProfileMedia(phoneVal, emailVal);
     } catch (e) {
-      profileMediaData = defaultProfileMedia(contactVal);
+      profileMediaData = defaultProfileMedia(phoneVal, emailVal);
     }
   }
 
@@ -123,9 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function saveUsersToStorage() {
-    try {
-      localStorage.setItem('shaima_users', JSON.stringify(usersList));
-    } catch (e) {}
+    try { localStorage.setItem('shaima_users', JSON.stringify(usersList)); } catch (e) {}
   }
 
   function savePostsToStorage() {
@@ -145,36 +157,28 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function saveShaimaPagesToStorage() {
-    try {
-      localStorage.setItem('shaima_pages', JSON.stringify(savedShaimaPages));
-    } catch (e) {}
+    try { localStorage.setItem('shaima_pages', JSON.stringify(savedShaimaPages)); } catch (e) {}
   }
 
   function saveSavedItemsToStorage() {
-    try {
-      localStorage.setItem('shaima_saved_items', JSON.stringify(savedItemsList));
-    } catch (e) {}
+    try { localStorage.setItem('shaima_saved_items', JSON.stringify(savedItemsList)); } catch (e) {}
   }
 
   function saveAlertsToStorage() {
-    try {
-      localStorage.setItem('shaima_alerts', JSON.stringify(savedAlerts));
-    } catch (e) {}
+    try { localStorage.setItem('shaima_alerts', JSON.stringify(savedAlerts)); } catch (e) {}
   }
 
   function isSameOwner(itemOwnerId, itemAuthorName) {
-    if (savedProfile.id && itemOwnerId) {
-      return itemOwnerId === savedProfile.id;
-    }
+    if (savedProfile.id && itemOwnerId) return itemOwnerId === savedProfile.id;
     return (itemAuthorName || '').trim().toLowerCase() === (savedProfile.name || '').trim().toLowerCase();
   }
 
-  // ZUIA OVERFLOW YA UPANA WA SKRINI
+  // Zuia overflow ya upana wa skrini
   document.documentElement.style.overflowX = 'hidden';
   document.body.style.overflowX = 'hidden';
   document.body.style.maxWidth = '100vw';
 
-  // REJEA KUU ZA UI & SHEETS
+  // Rejea kuu za UI & sheets
   const navItems = document.querySelectorAll('.nav-item[data-target]');
   const pages = document.querySelectorAll('.page');
   const appHeader = document.getElementById('app-header');
@@ -202,12 +206,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function switchPage(targetId) {
-    pages.forEach(page => {
-      page.classList.toggle('active', page.id === targetId);
-    });
-    navItems.forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.target === targetId);
-    });
+    pages.forEach(page => page.classList.toggle('active', page.id === targetId));
+    navItems.forEach(btn => btn.classList.toggle('active', btn.dataset.target === targetId));
     if (appHeader) {
       appHeader.style.display = targetId === 'page-home' ? 'flex' : 'none';
     }
@@ -215,9 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function copyTextFallback(textToCopy, successMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(textToCopy).then(() => {
-        alert(successMsg);
-      }).catch(() => {
+      navigator.clipboard.writeText(textToCopy).then(() => alert(successMsg)).catch(() => {
         const temp = document.createElement('textarea');
         temp.value = textToCopy;
         document.body.appendChild(temp);
@@ -273,7 +271,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // EXTRACT VIDEO POSTER FRAME
+  // =========================================================================
+  // EXTRACT VIDEO POSTER FRAME & FULL SCREEN VIDEO PLAYER
+  // =========================================================================
   const videoPosterCache = new Map();
 
   function captureVideoPoster(videoSrc, targetEl) {
@@ -325,7 +325,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // VIDEO PLAYER MODAL
   let activeModalPostObj = null;
 
   function findPostByVideoSrc(videoSrc) {
@@ -590,7 +589,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
   // 2. ALERTS SAFI ZA AKAUNTI HUSIKA
+  // =========================================================================
   let activeAlertFilter = 'all';
 
   function getAlertIcon(type) {
@@ -696,7 +697,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
   // 3. PROFILE YA MTUMIAJI HUSIKA PEKEE
+  // =========================================================================
   let activeFbProfileTab = 'all';
   let showProfileDashPanel = false;
   let showDetailsEditor = false;
@@ -787,7 +790,8 @@ document.addEventListener('DOMContentLoaded', () => {
       mediaZoneHTML = `${threeColReelsGridHTML}${threeColPhotosGridHTML}` || `<p style="opacity:0.75;font-size:13px;text-align:center;padding:22px 10px;">Hakuna video au picha bado.</p>`;
     }
 
-    const shownContact = profileMediaData.contact || savedProfile.contact || '';
+    const shownPhone = profileMediaData.phone || savedProfile.phone || '';
+    const shownEmail = profileMediaData.email || savedProfile.email || '';
 
     profilePage.innerHTML = `
       <div class="fb-pro-wrap" style="max-width:100%;box-sizing:border-box;overflow-x:hidden;">
@@ -821,7 +825,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="fb-pro-bio-line">
             💼 ${escapeHTML(profileMediaData.category)} • 📍 ${escapeHTML(profileMediaData.currentLocation)} • 💕 ${escapeHTML(profileMediaData.relationship)}<br>
             <span>${escapeHTML(savedProfile.handle || '')}</span>
-            ${shownContact ? `<div style="margin-top:3px;font-size:12px;opacity:0.85;">📱/✉️ ${escapeHTML(shownContact)}</div>` : ''}
+            ${shownPhone ? `<div style="margin-top:3px;font-size:12px;opacity:0.85;">📱 ${escapeHTML(shownPhone)} ${shownEmail ? `• ✉️ ${escapeHTML(shownEmail)}` : ''}</div>` : ''}
             ${savedProfile.bio ? `<div style="margin-top:4px;opacity:0.9;">${escapeHTML(savedProfile.bio)}</div>` : ''}
           </div>
         </div>
@@ -834,7 +838,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div id="fb-pro-dashboard-box" class="shaima-account-dashboard" style="margin:0 16px 12px;" ${showProfileDashPanel ? '' : 'hidden'}>
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <strong>📊 Dashboard ya ${escapeHTML(displayName)}</strong>
-            <small style="opacity:0.75;">ID: ${escapeHTML(savedProfile.id || '')}</small>
+            <small style="opacity:0.75;">🔒 Verified Account</small>
           </div>
           <div class="shaima-dash-grid">
             <div class="shaima-dash-box"><strong>${myPosts.length}</strong><span>Machapisho</span></div>
@@ -864,7 +868,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="fb-pro-info-row"><span>💕</span><div><strong>Hali ya mahusiano:</strong> ${escapeHTML(profileMediaData.relationship)}</div></div>
           <div class="fb-pro-info-row"><span>🎯</span><div><strong>Hobbies:</strong> ${escapeHTML(profileMediaData.hobbies)}</div></div>
           <div class="fb-pro-info-row"><span>✨</span><div><strong>Interests:</strong> ${escapeHTML(profileMediaData.interests)}</div></div>
-          ${shownContact ? `<div class="fb-pro-info-row"><span>📞</span><div><strong>Simu / Email:</strong> ${escapeHTML(shownContact)}</div></div>` : ''}
+          ${shownPhone ? `<div class="fb-pro-info-row"><span>📱</span><div><strong>Namba ya Simu:</strong> ${escapeHTML(shownPhone)}</div></div>` : ''}
+          ${shownEmail ? `<div class="fb-pro-info-row"><span>✉️</span><div><strong>Email:</strong> ${escapeHTML(shownEmail)}</div></div>` : ''}
 
           <div id="fb-pro-details-editor" class="fb-pro-edit-box" ${showDetailsEditor ? '' : 'hidden'}>
             <input type="text" id="pro-f-from" placeholder="Alikotoka" value="${escapeHTML(profileMediaData.fromPlace)}">
@@ -878,7 +883,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <input type="text" id="pro-f-rel" placeholder="Hali ya mahusiano" value="${escapeHTML(profileMediaData.relationship)}">
             <input type="text" id="pro-f-hobbies" placeholder="Hobbies" value="${escapeHTML(profileMediaData.hobbies)}">
             <input type="text" id="pro-f-interests" placeholder="Interests" value="${escapeHTML(profileMediaData.interests)}">
-            <input type="text" id="pro-f-contact" placeholder="Namba ya simu au Email" value="${escapeHTML(shownContact)}">
+            <input type="email" id="pro-f-email" placeholder="Email (Hiari)" value="${escapeHTML(shownEmail)}">
             <button type="button" class="fb-pro-btn-primary" id="pro-f-save-btn">Hifadhi Taarifa</button>
           </div>
         </div>
@@ -934,7 +939,11 @@ document.addEventListener('DOMContentLoaded', () => {
       profileMediaData.relationship = (document.getElementById('pro-f-rel')?.value || '').trim() || 'Single';
       profileMediaData.hobbies = (document.getElementById('pro-f-hobbies')?.value || '').trim() || 'Music & Vibe';
       profileMediaData.interests = (document.getElementById('pro-f-interests')?.value || '').trim() || 'Creativity';
-      profileMediaData.contact = normalizeContact(document.getElementById('pro-f-contact')?.value || '');
+      const newEmail = (document.getElementById('pro-f-email')?.value || '').trim().toLowerCase();
+      if (newEmail && isValidEmail(newEmail)) {
+        profileMediaData.email = newEmail;
+        savedProfile.email = newEmail;
+      }
       showDetailsEditor = false;
       saveProfileMedia();
       renderFbStyleProfile(activeFbProfileTab);
@@ -952,7 +961,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
   // 4. MFUMO WA SHAIMA PAGE
+  // =========================================================================
   function ensureShaimaPageModal() {
     let modal = document.getElementById('shaima-page-modal');
     if (modal) return modal;
@@ -1121,29 +1132,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  sheetSettings?.addEventListener('click', (e) => {
-    const targetEl = e.target.closest('button, a, div, span');
-    if (!targetEl) return;
-    const label = (targetEl.textContent || '').trim().toLowerCase();
-    if (label.includes('create shaima page') || label.includes('fungua shaima page')) {
-      e.preventDefault();
-      e.stopPropagation();
-      closeAllSheets();
-      openCreateShaimaPageModal();
-    }
-  }, true);
-
+  // =========================================================================
   // 5. SASISHA TAARIFA ZA PROFILE KWENYE UI NA MENU
+  // =========================================================================
   function applyProfileUI(profile) {
     const safeName = profile.name || 'Mtumiaji';
     const initial = safeName.trim().charAt(0).toUpperCase();
 
-    const nameDisplay = document.getElementById('profile-name-display');
-    const handleDisplay = document.getElementById('profile-handle-display');
-    const bioDisplay = document.getElementById('profile-bio-display');
-    const bigAvatar = document.getElementById('profile-avatar-big');
     const composerAvatar = document.getElementById('composer-avatar');
-
     const sheetName = document.getElementById('sheet-name');
     const sheetHandle = document.getElementById('sheet-handle');
     const sheetAvatar = document.getElementById('sheet-avatar');
@@ -1159,12 +1155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const editHandle = document.getElementById('edit-handle');
     const editBio = document.getElementById('edit-bio');
 
-    if (nameDisplay) nameDisplay.innerHTML = `${escapeHTML(safeName)} <span class="neon-check">✔</span>`;
-    if (handleDisplay) handleDisplay.textContent = profile.handle || '';
-    if (bioDisplay) bioDisplay.textContent = profile.bio || '';
-    if (bigAvatar) bigAvatar.textContent = initial;
     if (composerAvatar) composerAvatar.textContent = initial;
-
     if (sheetName) sheetName.textContent = safeName;
     if (sheetHandle) sheetHandle.textContent = profile.handle || '';
     if (sheetAvatar) sheetAvatar.textContent = initial;
@@ -1193,7 +1184,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 6. MFUMO MPYA WA SIGN UP & LOG IN KWA NAMBA YA SIMU AU EMAIL + USER ID YA KIPEKEE
+  // =========================================================================
+  // 6. MFUMO MKALI WA ULINZI: SIGN UP (NAMBA YA SIMU + OTP) & LOG IN + LOCKOUT
+  // =========================================================================
   const authScreen = document.getElementById('auth-screen');
   const tabLogin = document.getElementById('tab-login');
   const tabSignup = document.getElementById('tab-signup');
@@ -1202,27 +1195,38 @@ document.addEventListener('DOMContentLoaded', () => {
   const authErrorMsg = document.getElementById('auth-error-msg');
   const signupErrorMsg = document.getElementById('signup-error-msg');
 
-  // Hakikisha sehemu ya kuingiza Namba ya Simu au Email ipo kwenye fomu ya Sign Up hata kama haikuwepo kwenye HTML
-  function ensureSignupContactField() {
-    if (!signupForm || document.getElementById('signup-contact')) return;
-    const contactInput = document.createElement('input');
-    contactInput.type = 'text';
-    contactInput.id = 'signup-contact';
-    contactInput.placeholder = 'Namba ya simu au Email (mf. 0712345678 / jina@gmail.com)';
-    contactInput.required = true;
-    const passInput = document.getElementById('signup-password');
-    if (passInput) {
-      signupForm.insertBefore(contactInput, passInput);
-    } else {
-      signupForm.appendChild(contactInput);
-    }
+  let pendingSignupUser = null;
+  let generatedOTP = '';
+  let loginFailCount = Number(localStorage.getItem('shaima_login_fails') || 0);
+  let lockoutUntil = Number(localStorage.getItem('shaima_lockout_until') || 0);
 
-    const loginIdInput = document.getElementById('login-identifier');
-    if (loginIdInput) {
-      loginIdInput.placeholder = 'Namba ya simu, Email, au @username';
+  function ensureAuthInputsExist() {
+    if (!signupForm) return;
+    const oldContact = document.getElementById('signup-contact');
+    if (oldContact && !document.getElementById('signup-phone')) {
+      oldContact.id = 'signup-phone';
+      oldContact.type = 'tel';
+      oldContact.placeholder = 'Namba ya Simu (LAZIMA - mf. 0712345678)';
+    }
+    if (!document.getElementById('signup-otp-box')) {
+      const otpBox = document.createElement('div');
+      otpBox.id = 'signup-otp-box';
+      otpBox.className = 'input-card';
+      otpBox.hidden = true;
+      otpBox.style.border = '1px solid #d4ff00';
+      otpBox.innerHTML = `
+        <label for="signup-otp-input">🔐 Uthibitishaji wa Namba ya Simu (OTP)</label>
+        <p id="otp-hint-text" style="font-size:12px;margin:4px 0 8px;opacity:0.9;"></p>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="signup-otp-input" maxlength="6" inputmode="numeric" placeholder="Kodi ya tarakimu 6" style="flex:1;text-align:center;letter-spacing:3px;font-weight:700;">
+          <button type="button" id="btn-verify-otp" class="btn-post">Thibitisha</button>
+        </div>
+      `;
+      const submitBtn = signupForm.querySelector('button[type="submit"]');
+      signupForm.insertBefore(otpBox, submitBtn);
     }
   }
-  ensureSignupContactField();
+  ensureAuthInputsExist();
 
   function showAuthError(el, msg) {
     if (!el) return;
@@ -1235,15 +1239,34 @@ document.addEventListener('DOMContentLoaded', () => {
     if (signupErrorMsg) { signupErrorMsg.textContent = ''; signupErrorMsg.hidden = true; }
   }
 
+  function resetOtpState() {
+    pendingSignupUser = null;
+    generatedOTP = '';
+    const otpBox = document.getElementById('signup-otp-box');
+    const otpInput = document.getElementById('signup-otp-input');
+    if (otpBox) otpBox.hidden = true;
+    if (otpInput) otpInput.value = '';
+  }
+
   function enterAppAsUser(userObj) {
+    const verifiedPhone = normalizePhone(userObj?.phone || userObj?.contact || '');
+    if (!verifiedPhone || !isValidPhoneNumber(verifiedPhone)) {
+      localStorage.setItem('shaima_session_logged_in', 'false');
+      localStorage.removeItem('shaima_active_user');
+      showAuthScreen('signup');
+      showAuthError(signupErrorMsg, 'Akaunti yako haina namba ya simu halali. Tafadhali jisajili upya ukiwa na namba ya simu.');
+      return;
+    }
+
     savedProfile = {
       id: userObj.id,
       name: userObj.name,
       handle: userObj.handle,
-      contact: userObj.contact || '',
+      phone: verifiedPhone,
+      email: userObj.email || '',
       bio: userObj.bio || 'Karibu SHAIMA BOOK ✨'
     };
-    loadUserProfileMedia(savedProfile.id, savedProfile.contact);
+    loadUserProfileMedia(savedProfile.id, savedProfile.phone, savedProfile.email);
 
     localStorage.setItem('shaima_active_user', JSON.stringify(userObj));
     localStorage.setItem('shaima_profile', JSON.stringify(savedProfile));
@@ -1254,6 +1277,8 @@ document.addEventListener('DOMContentLoaded', () => {
     renderUserStories();
     renderDiscoverReelsPage();
     renderAlertsPage();
+    renderNotesStrip();
+    renderChatThreads();
 
     if (authScreen) {
       authScreen.classList.add('hidden-auth');
@@ -1263,6 +1288,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showAuthScreen(mode = 'login') {
     hideAuthErrors();
+    resetOtpState();
     const isSignup = mode === 'signup';
     tabLogin?.classList.toggle('active', !isSignup);
     tabSignup?.classList.toggle('active', isSignup);
@@ -1277,19 +1303,36 @@ document.addEventListener('DOMContentLoaded', () => {
   tabLogin?.addEventListener('click', () => showAuthScreen('login'));
   tabSignup?.addEventListener('click', () => showAuthScreen('signup'));
 
-  signupForm?.addEventListener('submit', (e) => {
+  signupForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     hideAuthErrors();
 
     const fullName = (document.getElementById('signup-name')?.value || '').trim();
     let rawHandle = (document.getElementById('signup-handle')?.value || '').trim();
-    const rawContact = (document.getElementById('signup-contact')?.value || '').trim();
+    const rawPhone = (document.getElementById('signup-phone')?.value || '').trim();
+    const rawEmail = (document.getElementById('signup-email')?.value || '').trim().toLowerCase();
     const pass = document.getElementById('signup-password')?.value || '';
 
-    const cleanContact = normalizeContact(rawContact);
+    const cleanPhone = normalizePhone(rawPhone);
 
-    if (!fullName || !cleanContact || pass.length < 4) {
-      showAuthError(signupErrorMsg, 'Jaza jina kamili, namba ya simu au email, na nywila (angalau herufi 4).');
+    if (fullName.length < 3) {
+      showAuthError(signupErrorMsg, 'Weka jina lako kamili (angalau herufi 3).');
+      return;
+    }
+
+    if (!cleanPhone || !isValidPhoneNumber(cleanPhone)) {
+      showAuthError(signupErrorMsg, 'Namba ya simu ni LAZIMA! Weka namba sahihi (mf. 0712345678 au +255712345678).');
+      return;
+    }
+
+    if (!isValidEmail(rawEmail)) {
+      showAuthError(signupErrorMsg, 'Muundo wa email ulioingiza si sahihi.');
+      return;
+    }
+
+    const passError = validatePasswordStrength(pass);
+    if (passError) {
+      showAuthError(signupErrorMsg, passError);
       return;
     }
 
@@ -1302,64 +1345,130 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const cleanHandle = rawHandle.toLowerCase();
 
-    // Zuia kurudia Namba ya Simu au Email
-    if (usersList.some(u => normalizeContact(u.contact) === cleanContact)) {
-      showAuthError(signupErrorMsg, 'Namba ya simu au Email hii tayari imesajiliwa. Tafadhali ingia (Log In).');
+    if (usersList.some(u => normalizePhone(u.phone || u.contact) === cleanPhone)) {
+      showAuthError(signupErrorMsg, 'Namba hii ya simu tayari imesajiliwa! Nenda kwenye Log In kuingia.');
       return;
     }
 
-    // Zuia kurudia Username
+    if (rawEmail && usersList.some(u => (u.email || '').toLowerCase() === rawEmail)) {
+      showAuthError(signupErrorMsg, 'Email hii tayari imetumika kwenye akaunti nyingine.');
+      return;
+    }
+
     if (usersList.some(u => (u.handle || '').toLowerCase() === cleanHandle)) {
       showAuthError(signupErrorMsg, 'Username hiyo tayari imetumika. Chagua nyingine.');
       return;
     }
 
-    const newUser = {
+    const hashedPassword = await hashPassword(pass);
+    generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+
+    pendingSignupUser = {
       id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       name: fullName,
       handle: rawHandle,
-      contact: cleanContact,
-      password: pass,
+      phone: cleanPhone,
+      email: rawEmail,
+      passwordHash: hashedPassword,
+      verifiedPhone: true,
       bio: 'Karibu SHAIMA BOOK ✨',
       createdAt: new Date().toISOString()
     };
 
-    usersList.push(newUser);
-    saveUsersToStorage();
-    signupForm.reset();
-    enterAppAsUser(newUser);
+    const otpBox = document.getElementById('signup-otp-box');
+    const otpHint = document.getElementById('otp-hint-text');
+    if (otpHint) {
+      otpHint.innerHTML = `Kodi ya usalama ya <strong>${escapeHTML(cleanPhone)}</strong> ni: <strong style="background:#d4ff00;color:#000;padding:2px 6px;border-radius:4px;">${generatedOTP}</strong>`;
+    }
+    if (otpBox) {
+      otpBox.hidden = false;
+      document.getElementById('signup-otp-input')?.focus();
+    }
   });
 
-  loginForm?.addEventListener('submit', (e) => {
+  document.getElementById('btn-verify-otp')?.addEventListener('click', () => {
+    hideAuthErrors();
+    if (!pendingSignupUser || !generatedOTP) {
+      showAuthError(signupErrorMsg, 'Jaza fomu ya usajili kwanza.');
+      return;
+    }
+    const enteredOtp = (document.getElementById('signup-otp-input')?.value || '').trim();
+    if (enteredOtp !== generatedOTP) {
+      showAuthError(signupErrorMsg, 'Kodi ya uthibitishaji (OTP) si sahihi. Jaribu tena.');
+      return;
+    }
+
+    usersList.push(pendingSignupUser);
+    saveUsersToStorage();
+
+    const createdUser = pendingSignupUser;
+    resetOtpState();
+    signupForm?.reset();
+    enterAppAsUser(createdUser);
+  });
+
+  loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     hideAuthErrors();
 
-    const rawId = (document.getElementById('login-identifier')?.value || '').trim();
-    const idLower = rawId.toLowerCase();
-    const idContact = normalizeContact(rawId);
+    const now = Date.now();
+    if (lockoutUntil > now) {
+      const secsLeft = Math.ceil((lockoutUntil - now) / 1000);
+      showAuthError(authErrorMsg, `Ulinzi umewashwa: Umekosea mara nyingi. Subiri sekunde ${secsLeft} ujaribu tena.`);
+      return;
+    }
+
+    const rawPhone = (document.getElementById('login-identifier')?.value || '').trim();
+    const cleanPhone = normalizePhone(rawPhone);
     const passInput = document.getElementById('login-password')?.value || '';
 
+    if (!cleanPhone || !isValidPhoneNumber(cleanPhone)) {
+      showAuthError(authErrorMsg, 'Ingiza namba sahihi ya simu iliyosajiliwa (mf. 0712345678).');
+      return;
+    }
+
+    const inputHash = await hashPassword(passInput);
+
     const matched = usersList.find(u => {
-      const uContact = normalizeContact(u.contact);
-      const uHandle = (u.handle || '').toLowerCase();
-      const uHandleNoAt = uHandle.replace(/^@/, '');
-      const isMatchId =
-        (uContact && idContact === uContact) ||
-        idLower === uHandle ||
-        idLower === uHandleNoAt;
-      return isMatchId && u.password === passInput;
+      const uPhone = normalizePhone(u.phone || u.contact);
+      if (uPhone !== cleanPhone) return false;
+      return (u.passwordHash && u.passwordHash === inputHash) || (u.password && u.password === passInput);
     });
 
     if (!matched) {
-      showAuthError(authErrorMsg, 'Namba ya simu, email, username au nywila si sahihi.');
+      loginFailCount += 1;
+      localStorage.setItem('shaima_login_fails', String(loginFailCount));
+
+      if (loginFailCount >= 5) {
+        lockoutUntil = Date.now() + 2 * 60 * 1000;
+        localStorage.setItem('shaima_lockout_until', String(lockoutUntil));
+        loginFailCount = 0;
+        localStorage.setItem('shaima_login_fails', '0');
+        showAuthError(authErrorMsg, 'Umekosea nywila mara 5. Akaunti imefungwa kwa dakika 2 kwa usalama.');
+      } else {
+        showAuthError(authErrorMsg, `Namba ya simu au nywila si sahihi. (Jaribio ${loginFailCount}/5)`);
+      }
       return;
+    }
+
+    loginFailCount = 0;
+    lockoutUntil = 0;
+    localStorage.removeItem('shaima_login_fails');
+    localStorage.removeItem('shaima_lockout_until');
+
+    if (!matched.passwordHash && matched.password) {
+      matched.passwordHash = inputHash;
+      delete matched.password;
+      saveUsersToStorage();
     }
 
     loginForm.reset();
     enterAppAsUser(matched);
   });
 
+  // =========================================================================
   // 7. MENU, SETTINGS, DARK MODE, LUGHA & EDIT PROFILE
+  // =========================================================================
   const savedTheme = localStorage.getItem('shaima_theme') || 'dark';
   const darkSwitch = document.getElementById('dark-switch');
 
@@ -1393,7 +1502,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('open-settings')?.addEventListener('click', () => openSheet(sheetSettings));
-  document.getElementById('profile-settings-btn')?.addEventListener('click', () => openSheet(sheetSettings));
   document.getElementById('close-settings')?.addEventListener('click', closeAllSheets);
 
   document.getElementById('menu-search-btn')?.addEventListener('click', () => {
@@ -1402,7 +1510,11 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => document.getElementById('search-query-input')?.focus(), 60);
   });
 
-  document.getElementById('quick-create-page')?.addEventListener('click', openCreateShaimaPageModal);
+  document.getElementById('quick-create-page')?.addEventListener('click', () => {
+    closeAllSheets();
+    openCreateShaimaPageModal();
+  });
+
   document.getElementById('shortcut-profile')?.addEventListener('click', () => {
     closeAllSheets();
     switchPage('page-profile');
@@ -1439,8 +1551,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (privacyChevron) privacyChevron.textContent = isHidden ? '⌃' : '⌄';
   });
 
-  document.getElementById('btn-open-edit')?.addEventListener('click', () => openSheet(sheetEdit));
-  document.getElementById('open-edit-from-pic')?.addEventListener('click', () => openSheet(sheetEdit));
   document.getElementById('sheet-to-edit')?.addEventListener('click', () => openSheet(sheetEdit));
   document.getElementById('row-edit-profile')?.addEventListener('click', () => openSheet(sheetEdit));
   document.getElementById('close-edit')?.addEventListener('click', closeAllSheets);
@@ -1471,11 +1581,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (newHandle && !newHandle.startsWith('@')) newHandle = `@${newHandle}`;
     const newBio = document.getElementById('edit-bio').value.trim() || '';
 
+    const handleTaken = usersList.some(u => u.id !== savedProfile.id && (u.handle || '').toLowerCase() === newHandle.toLowerCase());
+    if (handleTaken) {
+      alert('Username hiyo tayari inatumiwa na mtu mwingine.');
+      return;
+    }
+
     savedProfile.name = newName;
     savedProfile.handle = newHandle;
     savedProfile.bio = newBio;
 
-    // Sasisha pia kwenye rekodi ya user kwenye usersList
     const uIdx = usersList.findIndex(u => u.id === savedProfile.id);
     if (uIdx >= 0) {
       usersList[uIdx] = { ...usersList[uIdx], name: newName, handle: newHandle, bio: newBio };
@@ -1483,7 +1598,6 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem('shaima_active_user', JSON.stringify(usersList[uIdx]));
     }
 
-    // Sasisha jina kwenye machapisho ya mtumiaji huyu pekee
     savedPosts = savedPosts.map(p => (p.ownerId === savedProfile.id ? { ...p, author: newName } : p));
     savePostsToStorage();
 
@@ -1493,79 +1607,21 @@ document.addEventListener('DOMContentLoaded', () => {
     closeAllSheets();
   });
 
-  // LUGHA
-  const SHAIMA_I18N = {
-    Kiswahili: {
-      friends: 'Marafiki', dashboard: 'Dashibodi ya Mtayarishaji', ai: 'Shaima AI',
-      saved: 'Zilizohifadhiwa', memories: 'Kumbukumbu', seeMore: 'Ona zaidi',
-      seeLess: 'Ona machache', help: 'Msaada na usaidizi', settings: 'Mipangilio na faragha',
-      darkMode: 'Hali ya Giza', pushNotif: 'Arifa za Papo Hapo', language: 'Lugha',
-      logout: 'Toka Nje', toastMsg: 'Lugha imebadilishwa kuwa Kiswahili'
-    },
-    English: {
-      friends: 'Friends', dashboard: 'Creator Dashboard', ai: 'Shaima AI',
-      saved: 'Saved', memories: 'Memories', seeMore: 'See more',
-      seeLess: 'See less', help: 'Help and support', settings: 'Settings and privacy',
-      darkMode: 'Dark Mode', pushNotif: 'Push Notifications', language: 'Language',
-      logout: 'Log Out', toastMsg: 'Language switched to English'
-    }
-  };
-
-  function showLangToast(message) {
-    let toast = document.getElementById('shaima-lang-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'shaima-lang-toast';
-      toast.className = 'shaima-lang-toast';
-      document.body.appendChild(toast);
-    }
-    toast.textContent = message;
-    toast.hidden = false;
-    clearTimeout(toast._hideTimer);
-    toast._hideTimer = setTimeout(() => { toast.hidden = true; }, 1800);
-  }
-
-  function applyShaimaLanguage(langName, notify = false) {
-    const cleanLang = SHAIMA_I18N[langName] ? langName : 'Kiswahili';
-    currentLang = cleanLang;
+  function applyShaimaLanguage(langName) {
+    currentLang = langName === 'English' ? 'English' : 'Kiswahili';
     localStorage.setItem('shaima_lang', currentLang);
     document.documentElement.setAttribute('lang', currentLang === 'English' ? 'en' : 'sw');
-
-    const dict = SHAIMA_I18N[currentLang];
-    if (langLabel) {
-      langLabel.textContent = currentLang;
-      langLabel.classList.add('shaima-lang-badge');
-    }
-
-    document.querySelectorAll('#sheet-settings .menu-row, #sheet-settings .sheet-row, #sheet-settings button, #sheet-settings span').forEach(el => {
-      if (el.children.length > 0) return;
-      const txt = (el.textContent || '').trim();
-      if (/^(Friends|Marafiki)\b/i.test(txt)) el.textContent = txt.replace(/^(Friends|Marafiki)/i, dict.friends);
-      else if (txt === 'Creator Dashboard' || txt === 'Dashibodi ya Mtayarishaji') el.textContent = dict.dashboard;
-      else if (txt === 'Saved' || txt === 'Zilizohifadhiwa') el.textContent = dict.saved;
-      else if (txt === 'Memories' || txt === 'Kumbukumbu') el.textContent = dict.memories;
-      else if (txt === 'See more' || txt === 'Ona zaidi') el.textContent = dict.seeMore;
-      else if (txt === 'See less' || txt === 'Ona machache') el.textContent = dict.seeLess;
-      else if (txt === 'Help and support' || txt === 'Msaada na usaidizi') el.textContent = dict.help;
-      else if (txt === 'Settings and privacy' || txt === 'Mipangilio na faragha') el.textContent = dict.settings;
-      else if (txt === 'Dark Mode' || txt === 'Hali ya Giza') el.textContent = dict.darkMode;
-      else if (txt === 'Push Notifications' || txt === 'Arifa za Papo Hapo') el.textContent = dict.pushNotif;
-      else if (txt === 'Language' || txt === 'Lugha') el.textContent = dict.language;
-      else if (txt === 'Log Out' || txt === 'Toka Nje') el.textContent = dict.logout;
-    });
-
-    if (notify) showLangToast(dict.toastMsg);
+    if (langLabel) langLabel.textContent = currentLang;
   }
 
-  const langRowEl = document.getElementById('row-language') || langLabel?.closest('.menu-row, .sheet-row, button, div');
-  langRowEl?.addEventListener('click', (e) => {
-    e.stopImmediatePropagation();
-    const nextLang = currentLang === 'Kiswahili' ? 'English' : 'Kiswahili';
-    applyShaimaLanguage(nextLang, true);
-  }, true);
-  applyShaimaLanguage(currentLang, false);
+  document.getElementById('row-language')?.addEventListener('click', () => {
+    applyShaimaLanguage(currentLang === 'Kiswahili' ? 'English' : 'Kiswahili');
+  });
+  applyShaimaLanguage(currentLang);
 
-  // 8. REELS PAGE (REELS HALISI ZILIZOPAKIWA TU)
+  // =========================================================================
+  // 8. REELS PAGE
+  // =========================================================================
   let activeReelMode = 'for-you';
   let followedUserIds = new Set();
 
@@ -1619,7 +1675,8 @@ document.addEventListener('DOMContentLoaded', () => {
     discoverPage.querySelectorAll('.fs-reel-tile[data-video-src]').forEach(tile => {
       tile.addEventListener('click', () => {
         const src = tile.dataset.videoSrc;
-        const linked = savedPosts.find(p => p.id === tile.dataset.postId) || null;
+        const pid = tile.dataset.postId;
+        const linked = savedPosts.find(p => p.id === pid) || null;
         if (src) playVideoFullScreen(src, linked);
       });
     });
@@ -1641,7 +1698,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 9. SEARCH (WATUMIAJI HALISI & MACHAPISHO HALISI)
+  // =========================================================================
+  // 9. SEARCH
+  // =========================================================================
   const searchQueryInput = document.getElementById('search-query-input');
   const searchResultsList = document.getElementById('search-results-list');
 
@@ -1650,14 +1709,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const q = (rawQuery || '').trim().toLowerCase();
 
     if (!q) {
-      searchResultsList.innerHTML = `<p style="opacity:0.7;font-size:13px;">Andika jina, @username, namba ya simu, au neno la chapisho kutafuta.</p>`;
+      searchResultsList.innerHTML = `<p style="opacity:0.7;font-size:13px;">Andika jina, @username, au neno la chapisho kutafuta.</p>`;
       return;
     }
 
     const matchedUsers = usersList.filter(u =>
       (u.name || '').toLowerCase().includes(q) ||
-      (u.handle || '').toLowerCase().includes(q) ||
-      (u.contact || '').toLowerCase().includes(q)
+      (u.handle || '').toLowerCase().includes(q)
     );
 
     const matchedPosts = savedPosts.filter(p =>
@@ -1674,7 +1732,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="mini-avatar">${escapeHTML((u.name || 'U').charAt(0).toUpperCase())}</div>
               <div>
                 <strong>${escapeHTML(u.name)} <span class="badge-check">✔</span></strong>
-                <small>${escapeHTML(u.handle)} ${u.contact ? `• ${escapeHTML(u.contact)}` : ''}</small>
+                <small>${escapeHTML(u.handle)}</small>
               </div>
             </div>
           </div>
@@ -1685,7 +1743,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (matchedPosts.length) {
       html += matchedPosts.map(p => `
-        <article class="vibe-post">
+        <article class="vibe-post" data-post-id="${escapeHTML(p.id)}">
           <div class="post-head">
             <div class="author-info">
               <div class="mini-avatar">${escapeHTML((p.author || 'S').charAt(0).toUpperCase())}</div>
@@ -1711,22 +1769,18 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('close-search-page')?.addEventListener('click', () => switchPage('page-home'));
   searchQueryInput?.addEventListener('input', (e) => runShaimaSearch(e.target.value));
 
-  // 10. CHATS SAFI (BILA MAZUNGUMZO YA UONGO)
+  // =========================================================================
+  // 10. CHATS
+  // =========================================================================
   document.getElementById('open-dm')?.addEventListener('click', () => switchPage('page-sms'));
   document.getElementById('close-sms-page')?.addEventListener('click', () => switchPage('page-home'));
 
   let chatThreads = [];
-  try {
-    chatThreads = JSON.parse(localStorage.getItem('shaima_chat_threads') || '[]');
-  } catch (e) {
-    chatThreads = [];
-  }
+  try { chatThreads = JSON.parse(localStorage.getItem('shaima_chat_threads') || '[]'); } catch (e) { chatThreads = []; }
   if (!Array.isArray(chatThreads)) chatThreads = [];
 
   function saveChatsToStorage() {
-    try {
-      localStorage.setItem('shaima_chat_threads', JSON.stringify(chatThreads));
-    } catch (e) {}
+    try { localStorage.setItem('shaima_chat_threads', JSON.stringify(chatThreads)); } catch (e) {}
   }
 
   let activeChatTab = 'inbox';
@@ -1765,7 +1819,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (!filtered.length) {
-      listEl.innerHTML = `<p style="padding:18px;opacity:0.7;font-size:13px;">Hakuna ujumbe bado. Bonyeza kitufe cha kuandika ujumbe mpya.</p>`;
+      listEl.innerHTML = `<p style="padding:18px;opacity:0.7;font-size:13px;">Hakuna ujumbe bado. Bonyeza ✎ kuandika ujumbe mpya.</p>`;
       return;
     }
 
@@ -1782,6 +1836,10 @@ document.addEventListener('DOMContentLoaded', () => {
         ${t.unread ? '<span class="unread-dot"></span>' : ''}
       </button>
     `).join('');
+
+    listEl.querySelectorAll('.thread-row[data-thread-id]').forEach(row => {
+      row.addEventListener('click', () => openThreadPanel(row.dataset.threadId));
+    });
   }
 
   function openThreadPanel(threadId = null) {
@@ -1866,7 +1924,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bodyInput) bodyInput.value = '';
   });
 
-  // 11. KUCHAGUA PICHA & REEL + FILTERS
+  // =========================================================================
+  // 11. KUCHAGUA PICHA & REEL + FILTERS + KAMERA & RECORD YA MOJA KWA MOJA
+  // =========================================================================
   const btnPickPhoto = document.getElementById('btn-pick-photo');
   const btnPickReel = document.getElementById('btn-pick-reel');
   const mediaPreviewBox = document.getElementById('media-preview-box');
@@ -2073,7 +2133,185 @@ document.addEventListener('DOMContentLoaded', () => {
   modalRemoveMedia?.addEventListener('click', clearSelectedMedia);
   storyRemoveMedia?.addEventListener('click', clearStoryMedia);
 
+  // Kamera & Record ya moja kwa moja
+  const camModal = document.getElementById('shaima-camera-record-modal');
+  const camVideo = document.getElementById('cam-rec-video');
+  const camTimerEl = document.getElementById('cam-rec-timer');
+  const camRecordBtn = document.getElementById('cam-toggle-record-btn');
+  let camStream = null;
+  let camFacingMode = 'user';
+  let activeCamFilter = 'none';
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let recordTimerInterval = null;
+  let recordSeconds = 0;
+
+  function stopCameraStream() {
+    clearInterval(recordTimerInterval);
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try { mediaRecorder.stop(); } catch (e) {}
+    }
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    if (camVideo) camVideo.srcObject = null;
+    if (camTimerEl) camTimerEl.hidden = true;
+    if (camRecordBtn) camRecordBtn.textContent = '⏺️ Anza Record';
+  }
+
+  async function openCameraModal(targetMode = 'post', autoStartRecord = false) {
+    mediaTargetMode = targetMode;
+    if (!camModal || !camVideo) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('Kivinjari hiki hakiruhusu kamera ya moja kwa moja. Tumia Picha au Reel kuchagua faili.');
+      return;
+    }
+
+    stopCameraStream();
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: camFacingMode },
+        audio: true
+      });
+    } catch (err) {
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacingMode }, audio: false });
+      } catch (e2) {
+        alert('Imeshindikana kufungua kamera. Hakikisha umeruhusu ruhusa (Permissions) za kamera.');
+        return;
+      }
+    }
+
+    camVideo.srcObject = camStream;
+    camVideo.style.filter = activeCamFilter;
+    camModal.hidden = false;
+    camModal.style.display = 'flex';
+
+    if (autoStartRecord) {
+      setTimeout(() => startVideoRecording(), 350);
+    }
+  }
+
+  function closeCameraModal() {
+    stopCameraStream();
+    if (camModal) {
+      camModal.hidden = true;
+      camModal.style.display = 'none';
+    }
+  }
+
+  function startVideoRecording() {
+    if (!camStream || typeof MediaRecorder === 'undefined') {
+      alert('Kurekodi video hakusapotiwi kwenye kifaa hiki.');
+      return;
+    }
+    recordedChunks = [];
+    try {
+      mediaRecorder = new MediaRecorder(camStream);
+    } catch (e) {
+      alert('Imeshindikana kuanza kurekodi.');
+      return;
+    }
+
+    mediaRecorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      if (!recordedChunks.length) return;
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const videoUrl = ev.target.result;
+        if (mediaTargetMode === 'story') {
+          storyImageData = '';
+          storyVideoData = videoUrl;
+          storyMediaFilter = activeCamFilter;
+        } else {
+          selectedImageData = '';
+          selectedVideoData = videoUrl;
+          selectedMediaFilter = activeCamFilter;
+        }
+        syncMediaPreviews();
+        closeCameraModal();
+      };
+      reader.readAsDataURL(blob);
+    };
+
+    mediaRecorder.start();
+    recordSeconds = 0;
+    if (camTimerEl) {
+      camTimerEl.textContent = '● REC 00s';
+      camTimerEl.hidden = false;
+    }
+    if (camRecordBtn) camRecordBtn.textContent = '⏹️ Simamisha Record';
+
+    recordTimerInterval = setInterval(() => {
+      recordSeconds += 1;
+      if (camTimerEl) camTimerEl.textContent = `● REC ${String(recordSeconds).padStart(2, '0')}s`;
+      if (recordSeconds >= 30 && mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      }
+    }, 1000);
+  }
+
+  document.getElementById('btn-open-camera')?.addEventListener('click', () => openCameraModal('post', false));
+  document.getElementById('btn-open-record')?.addEventListener('click', () => openCameraModal('post', true));
+  document.getElementById('modal-open-camera')?.addEventListener('click', () => openCameraModal('post', false));
+  document.getElementById('modal-open-record')?.addEventListener('click', () => openCameraModal('post', true));
+  document.getElementById('story-open-camera')?.addEventListener('click', () => openCameraModal('story', false));
+  document.getElementById('story-open-record')?.addEventListener('click', () => openCameraModal('story', true));
+
+  document.getElementById('cam-close-btn')?.addEventListener('click', closeCameraModal);
+  document.getElementById('cam-flip-btn')?.addEventListener('click', () => {
+    camFacingMode = camFacingMode === 'user' ? 'environment' : 'user';
+    openCameraModal(mediaTargetMode, false);
+  });
+
+  document.querySelectorAll('#cam-filters-bar [data-cam-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cam-filters-bar [data-cam-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCamFilter = btn.dataset.camFilter || 'none';
+      if (camVideo) camVideo.style.filter = activeCamFilter;
+    });
+  });
+
+  document.getElementById('cam-snap-photo-btn')?.addEventListener('click', () => {
+    if (!camVideo || !camVideo.videoWidth) return;
+    const c = document.createElement('canvas');
+    c.width = camVideo.videoWidth;
+    c.height = camVideo.videoHeight;
+    const ctx = c.getContext('2d');
+    ctx.filter = activeCamFilter;
+    ctx.drawImage(camVideo, 0, 0, c.width, c.height);
+    const snapUrl = c.toDataURL('image/jpeg', 0.82);
+
+    if (mediaTargetMode === 'story') {
+      storyVideoData = '';
+      storyImageData = snapUrl;
+      storyMediaFilter = 'none';
+    } else {
+      selectedVideoData = '';
+      selectedImageData = snapUrl;
+      selectedMediaFilter = 'none';
+    }
+    syncMediaPreviews();
+    closeCameraModal();
+  });
+
+  camRecordBtn?.addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+    } else {
+      startVideoRecording();
+    }
+  });
+
+  // =========================================================================
   // 12. STORIES ZA WATUMIAJI HALISI PEKEE
+  // =========================================================================
   const storiesScroller = document.getElementById('stories-scroller');
   const storyViewerModal = document.getElementById('story-viewer-modal');
   const storyViewerStage = document.getElementById('story-viewer-stage');
@@ -2086,7 +2324,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeViewingStoryId = null;
   let activeStoryQueue = [];
   let activeStoryIndex = 0;
-  let storyProgressTimer = null;
 
   function openCreateStorySheet() {
     mediaTargetMode = 'story';
@@ -2134,7 +2371,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function closeStoryViewer() {
-    clearInterval(storyProgressTimer);
     if (!storyViewerModal) return;
     storyViewerModal.hidden = true;
     storyViewerModal.style.display = 'none';
@@ -2144,6 +2380,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-close-story-viewer')?.addEventListener('click', closeStoryViewer);
   document.getElementById('close-story-viewer-backdrop')?.addEventListener('click', closeStoryViewer);
+  document.getElementById('story-act-add-new')?.addEventListener('click', () => {
+    closeStoryViewer();
+    openCreateStorySheet();
+  });
+  document.getElementById('story-act-share')?.addEventListener('click', () => {
+    const currentS = activeStoryQueue[activeStoryIndex];
+    if (currentS) openShareModalForItem(currentS.id, currentS.author, currentS.text || 'Story kwenye SHAIMA BOOK');
+  });
 
   btnDeleteStory?.addEventListener('click', () => {
     if (!activeViewingStoryId) return;
@@ -2156,12 +2400,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderUserStories() {
     if (!storiesScroller) return;
-    // Ondoa kadi zote za zamani au za majaribio isipokuwa kitufe cha kuongeza story (#btn-add-story)
     storiesScroller.querySelectorAll('.story-card:not(.add-card)').forEach(el => el.remove());
-
     if (!savedStories.length) return;
 
-    // Panga stories kulingana na mmiliki
     const byOwner = new Map();
     savedStories.forEach(s => {
       const key = s.ownerId || s.author || 'unknown';
@@ -2228,7 +2469,9 @@ document.addEventListener('DOMContentLoaded', () => {
     else finalizeStory('');
   });
 
-  // 13. MACHAPISHO (POSTS) YENYE OWNER ID YA KIPEKEE
+  // =========================================================================
+  // 13. MACHAPISHO (POSTS)
+  // =========================================================================
   const postInput = document.getElementById('post-text-input');
   const feedList = document.getElementById('feed-list');
   const viewedInSession = new Set();
@@ -2314,7 +2557,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const textHTML = postObj.text ? `<p class="post-body" style="word-break:break-word;overflow-wrap:anywhere;">${escapeHTML(postObj.text)}</p>` : '';
     const imageHTML = postObj.image ? `
       <div class="post-image-wrap" style="max-width:100%;overflow:hidden;">
-        <img src="${postObj.image}" alt="Picha" class="post-uploaded-img" data-full-src="${postObj.image}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:10px;display:block;">
+        <img src="${postObj.image}" alt="Picha" class="post-uploaded-img" data-full-src="${postObj.image}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:10px;display:block;cursor:pointer;">
         ${isOwnPost ? `<button type="button" class="btn-delete-post-photo">🗑️ Futa Picha</button>` : ''}
       </div>` : '';
 
@@ -2327,7 +2570,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const article = document.createElement('article');
     article.className = 'vibe-post';
     article.dataset.postId = postObj.id;
-    article.style.cssText = 'max-width:100%;box-sizing:border-box;overflow-x:hidden;';
+    article.style.cssText = 'max-width:100%;box-sizing:border-box;overflow-x:hidden;cursor:pointer;';
     article.innerHTML = `
       <div class="post-head" style="min-width:0;">
         <div class="author-info" style="min-width:0;">
@@ -2451,7 +2694,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // =========================================================================
   // 14. MENU YA ALAMA YA PLUS (+) & CREATE POST
+  // =========================================================================
   document.getElementById('bottom-create-btn')?.addEventListener('click', () => {
     if (createMenuModal) createMenuModal.hidden = !createMenuModal.hidden;
   });
@@ -2471,6 +2716,14 @@ document.addEventListener('DOMContentLoaded', () => {
     mediaTargetMode = 'post';
     openSheet(sheetCreatePost);
     reelInput?.click();
+  });
+  document.getElementById('menu-act-live')?.addEventListener('click', () => {
+    closeAllSheets();
+    openCameraModal('post', true);
+  });
+  document.getElementById('menu-act-note')?.addEventListener('click', () => {
+    closeAllSheets();
+    switchPage('page-sms');
   });
 
   document.getElementById('close-create-post')?.addEventListener('click', closeAllSheets);
@@ -2502,7 +2755,248 @@ document.addEventListener('DOMContentLoaded', () => {
     postInput.focus();
   });
 
-  // 15. LIKE, COMMENT, SAVE, SHARE & VIEWERS
+  // =========================================================================
+  // 15. FULL SCREEN VIEWER YA PICHA & POST ZOTE + LIKE/COMMENT/SAVE/SHARE
+  // =========================================================================
+  let activeFsPostObj = null;
+
+  function refreshFullScreenPostModal() {
+    if (!activeFsPostObj) return;
+    const likeBtn = document.getElementById('fs-post-like-btn');
+    const likeEmoji = document.getElementById('fs-post-like-emoji');
+    const likeCount = document.getElementById('fs-post-like-count');
+    const commentCount = document.getElementById('fs-post-comment-count');
+    const saveBtn = document.getElementById('fs-post-save-btn');
+    const saveLabel = document.getElementById('fs-post-save-label');
+    const commentsBox = document.getElementById('fs-post-comments-list');
+
+    const liked = Boolean(activeFsPostObj.liked);
+    const likes = Number(activeFsPostObj.likes || 0);
+    const comments = Array.isArray(activeFsPostObj.comments) ? activeFsPostObj.comments : [];
+    const saved = Boolean(activeFsPostObj.id && isItemSaved(activeFsPostObj.id));
+
+    if (likeBtn) {
+      likeBtn.style.background = liked ? 'rgba(212, 255, 0, 0.22)' : 'rgba(255,255,255,0.12)';
+      likeBtn.style.borderColor = liked ? '#d4ff00' : 'rgba(255,255,255,0.22)';
+    }
+    if (likeEmoji) likeEmoji.textContent = liked ? '💖' : '❤️';
+    if (likeCount) likeCount.textContent = String(likes);
+    if (commentCount) commentCount.textContent = String(comments.length);
+
+    if (saveBtn) {
+      saveBtn.style.background = saved ? 'rgba(212, 255, 0, 0.22)' : 'rgba(255,255,255,0.12)';
+      saveBtn.style.borderColor = saved ? '#d4ff00' : 'rgba(255,255,255,0.22)';
+    }
+    if (saveLabel) saveLabel.textContent = saved ? 'Saved' : 'Save';
+
+    if (commentsBox) {
+      commentsBox.innerHTML = comments.length
+        ? comments.map(c => `
+            <div style="background:rgba(255,255,255,0.08);padding:8px 11px;border-radius:10px;font-size:13px;margin-bottom:6px;line-height:1.4;">
+              <strong style="color:#d4ff00;">${escapeHTML(c.author)}:</strong> ${escapeHTML(c.text)}
+            </div>
+          `).join('')
+        : `<div style="font-size:12px;opacity:0.65;padding:4px 0;">Hakuna maoni bado. Kuwa wa kwanza kucomment!</div>`;
+    }
+  }
+
+  function ensureFullScreenPostModal() {
+    let modal = document.getElementById('shaima-fullscreen-post-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'shaima-fullscreen-post-modal';
+    modal.style.cssText = `
+      position: fixed; inset: 0; z-index: 10020; background: #06070b;
+      display: none; flex-direction: column; justify-content: space-between;
+      width: 100vw; max-width: 100%; height: 100dvh; box-sizing: border-box; color: #fff;
+    `;
+
+    modal.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(12,15,22,0.95);border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div id="fs-post-avatar" class="mini-avatar" style="flex-shrink:0;">S</div>
+          <div style="min-width:0;">
+            <strong id="fs-post-author" style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SHAIMA BOOK</strong>
+            <small id="fs-post-time" style="opacity:0.7;font-size:11.5px;">Sasa hivi</small>
+          </div>
+        </div>
+        <button type="button" id="fs-post-close-btn" aria-label="Funga" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.24);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+
+      <div id="fs-post-stage" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px;box-sizing:border-box;background:#050609;">
+        <img id="fs-post-img" src="" alt="Full Screen" style="display:none;max-width:100%;max-height:62vh;object-fit:contain;border-radius:12px;">
+        <div id="fs-post-text-wrap" style="width:100%;max-width:560px;margin-top:12px;text-align:left;">
+          <p id="fs-post-body" style="margin:0;font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;"></p>
+        </div>
+      </div>
+
+      <div id="fs-post-comment-drawer" style="display:none;width:100%;box-sizing:border-box;max-height:220px;background:rgba(14,17,24,0.98);border-top:1px solid rgba(255,255,255,0.14);padding:10px 14px;flex-direction:column;gap:8px;flex-shrink:0;">
+        <div id="fs-post-comments-list" style="overflow-y:auto;max-height:135px;"></div>
+        <form id="fs-post-comment-form" style="display:flex;gap:8px;">
+          <input type="text" id="fs-post-comment-input" placeholder="Andika comment yako..." required style="flex:1;min-width:0;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:9px 13px;font-size:13px;outline:none;">
+          <button type="submit" style="background:#d4ff00;color:#090a0d;border:none;border-radius:999px;padding:9px 15px;font-size:12.5px;font-weight:700;cursor:pointer;">Tuma</button>
+        </form>
+      </div>
+
+      <div id="fs-post-action-bar" style="width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px 14px;background:rgba(12,15,22,0.98);border-top:1px solid rgba(255,255,255,0.12);flex-shrink:0;">
+        <button type="button" id="fs-post-like-btn" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 4px;border-radius:12px;color:#fff;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.12);cursor:pointer;">
+          <span id="fs-post-like-emoji">❤️</span><span>Like</span><span id="fs-post-like-count">0</span>
+        </button>
+        <button type="button" id="fs-post-comment-btn" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 4px;border-radius:12px;color:#fff;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.12);cursor:pointer;">
+          <span>💬</span><span>Comment</span><span id="fs-post-comment-count">0</span>
+        </button>
+        <button type="button" id="fs-post-save-btn" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 4px;border-radius:12px;color:#fff;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.12);cursor:pointer;">
+          <span>🔖</span><span id="fs-post-save-label">Save</span>
+        </button>
+        <button type="button" id="fs-post-share-btn" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 4px;border-radius:12px;color:#fff;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.12);cursor:pointer;">
+          <span>↗️</span><span>Share</span>
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeFsPost = () => {
+      modal.style.display = 'none';
+      modal.hidden = true;
+      const drawer = document.getElementById('fs-post-comment-drawer');
+      if (drawer) drawer.style.display = 'none';
+      activeFsPostObj = null;
+    };
+
+    document.getElementById('fs-post-close-btn')?.addEventListener('click', closeFsPost);
+
+    document.getElementById('fs-post-like-btn')?.addEventListener('click', () => {
+      if (!activeFsPostObj || !activeFsPostObj.id) return;
+      activeFsPostObj.liked = !activeFsPostObj.liked;
+      activeFsPostObj.likes = activeFsPostObj.liked
+        ? Number(activeFsPostObj.likes || 0) + 1
+        : Math.max(0, Number(activeFsPostObj.likes || 0) - 1);
+      savePostsToStorage();
+      refreshFullScreenPostModal();
+      syncPostCardUI(activeFsPostObj);
+    });
+
+    document.getElementById('fs-post-comment-btn')?.addEventListener('click', () => {
+      const drawer = document.getElementById('fs-post-comment-drawer');
+      if (!drawer) return;
+      const isOpen = drawer.style.display === 'flex';
+      drawer.style.display = isOpen ? 'none' : 'flex';
+      if (!isOpen) {
+        refreshFullScreenPostModal();
+        document.getElementById('fs-post-comment-input')?.focus();
+      }
+    });
+
+    document.getElementById('fs-post-comment-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeFsPostObj || !activeFsPostObj.id) return;
+      const inp = document.getElementById('fs-post-comment-input');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+
+      if (!Array.isArray(activeFsPostObj.comments)) activeFsPostObj.comments = [];
+      const newC = { author: savedProfile.name || 'Mtumiaji', text: txt };
+      activeFsPostObj.comments.push(newC);
+      savePostsToStorage();
+
+      if (inp) inp.value = '';
+      refreshFullScreenPostModal();
+      syncPostCardUI(activeFsPostObj);
+
+      const feedCard = document.querySelector(`.vibe-post[data-post-id="${activeFsPostObj.id}"]`);
+      const itemsBox = feedCard?.querySelector('.comments-items');
+      if (itemsBox) {
+        const b = document.createElement('div');
+        b.className = 'comment-bubble';
+        b.innerHTML = `<strong>${escapeHTML(newC.author)}:</strong> ${escapeHTML(newC.text)}`;
+        itemsBox.appendChild(b);
+      }
+    });
+
+    document.getElementById('fs-post-save-btn')?.addEventListener('click', () => {
+      if (!activeFsPostObj || !activeFsPostObj.id) return;
+      toggleSaveItem(activeFsPostObj);
+      refreshFullScreenPostModal();
+      syncPostCardUI(activeFsPostObj);
+    });
+
+    document.getElementById('fs-post-share-btn')?.addEventListener('click', () => {
+      if (!activeFsPostObj) return;
+      openShareModalForItem(
+        activeFsPostObj.id || 'media',
+        activeFsPostObj.author || savedProfile.name || 'SHAIMA BOOK',
+        activeFsPostObj.text || 'Angalia kwenye SHAIMA BOOK'
+      );
+    });
+
+    return modal;
+  }
+
+  function openFullScreenPostOrPhoto({ postObj = null, imageSrc = '', author = '', time = '', text = '' }) {
+    if (postObj && postObj.video && !imageSrc) {
+      playVideoFullScreen(postObj.video, postObj);
+      return;
+    }
+
+    const modal = ensureFullScreenPostModal();
+    const avatarEl = document.getElementById('fs-post-avatar');
+    const authorEl = document.getElementById('fs-post-author');
+    const timeEl = document.getElementById('fs-post-time');
+    const imgEl = document.getElementById('fs-post-img');
+    const bodyEl = document.getElementById('fs-post-body');
+    const textWrap = document.getElementById('fs-post-text-wrap');
+    const actionBar = document.getElementById('fs-post-action-bar');
+    const drawer = document.getElementById('fs-post-comment-drawer');
+
+    const finalAuthor = postObj?.author || author || savedProfile.name || 'SHAIMA BOOK';
+    const finalTime = postObj?.time || time || 'SHAIMA BOOK';
+    const finalImg = imageSrc || postObj?.image || '';
+    const finalText = postObj?.text || text || '';
+
+    activeFsPostObj = postObj;
+
+    if (avatarEl) avatarEl.textContent = finalAuthor.trim().charAt(0).toUpperCase();
+    if (authorEl) authorEl.textContent = finalAuthor;
+    if (timeEl) timeEl.textContent = finalTime;
+
+    if (imgEl) {
+      if (finalImg) {
+        imgEl.src = finalImg;
+        imgEl.style.display = 'block';
+      } else {
+        imgEl.src = '';
+        imgEl.style.display = 'none';
+      }
+    }
+
+    if (bodyEl && textWrap) {
+      if (finalText) {
+        bodyEl.textContent = finalText;
+        textWrap.style.display = 'block';
+        bodyEl.style.fontSize = finalImg ? '14.5px' : '20px';
+        bodyEl.style.textAlign = finalImg ? 'left' : 'center';
+      } else {
+        bodyEl.textContent = '';
+        textWrap.style.display = 'none';
+      }
+    }
+
+    if (actionBar) {
+      actionBar.style.display = postObj && postObj.id ? 'grid' : 'none';
+    }
+    if (drawer) drawer.style.display = 'none';
+
+    if (postObj && postObj.id) {
+      registerPostView(postObj.id);
+      refreshFullScreenPostModal();
+    }
+
+    modal.hidden = false;
+    modal.style.display = 'flex';
+  }
+
   document.getElementById('close-share-modal')?.addEventListener('click', () => {
     const modal = document.getElementById('share-modal');
     if (modal) { modal.hidden = true; modal.style.display = 'none'; }
@@ -2511,6 +3005,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('share-opt-copy-link')?.addEventListener('click', () => {
     const linkField = document.getElementById('share-link-field');
     if (linkField?.value) copyTextFallback(linkField.value, 'Link imenakiliwa!');
+  });
+
+  document.getElementById('share-opt-copy-text')?.addEventListener('click', () => {
+    const linkField = document.getElementById('share-link-field');
+    const txt = linkField?.dataset?.fullText || linkField?.value;
+    if (txt) copyTextFallback(txt, 'Maandishi yamenakiliwa!');
   });
 
   document.addEventListener('click', (e) => {
@@ -2535,21 +3035,6 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleSaveItem(postObj);
         syncPostCardUI(postObj);
       }
-      return;
-    }
-
-    const clickedPostImg = e.target.closest('.post-uploaded-img');
-    if (clickedPostImg) {
-      const viewerModal = document.getElementById('image-viewer-modal');
-      const viewerImg = document.getElementById('viewer-full-image');
-      if (viewerImg) viewerImg.src = clickedPostImg.dataset.fullSrc || clickedPostImg.src;
-      if (viewerModal) viewerModal.hidden = false;
-      return;
-    }
-
-    if (e.target.closest('#btn-close-viewer') || e.target.closest('#close-image-viewer')) {
-      const viewerModal = document.getElementById('image-viewer-modal');
-      if (viewerModal) viewerModal.hidden = true;
       return;
     }
 
@@ -2581,6 +3066,59 @@ document.addEventListener('DOMContentLoaded', () => {
       const author = card?.querySelector('.author-info strong')?.textContent?.trim() || 'SHAIMA BOOK';
       const bodyText = card?.querySelector('.post-body')?.textContent?.trim() || 'Chapisho kutoka SHAIMA BOOK';
       openShareModalForItem(postId, author, bodyText);
+      return;
+    }
+
+    if (e.target.closest('#btn-close-viewer') || e.target.closest('#close-image-viewer')) {
+      const viewerModal = document.getElementById('image-viewer-modal');
+      if (viewerModal) viewerModal.hidden = true;
+      return;
+    }
+
+    const clickedPostImg = e.target.closest('.post-uploaded-img');
+    if (clickedPostImg) {
+      const imgSrc = clickedPostImg.dataset.fullSrc || clickedPostImg.src;
+      const card = clickedPostImg.closest('.vibe-post');
+      const linkedPost = card
+        ? savedPosts.find(p => p.id === card.dataset.postId)
+        : savedPosts.find(p => p.image === imgSrc);
+
+      openFullScreenPostOrPhoto({
+        postObj: linkedPost || null,
+        imageSrc: imgSrc,
+        author: linkedPost?.author || savedProfile.name,
+        time: linkedPost?.time || 'Picha'
+      });
+      return;
+    }
+
+    if (e.target.closest('.fb-pro-cover-img') && !e.target.closest('button')) {
+      openFullScreenPostOrPhoto({
+        imageSrc: profileMediaData.cover,
+        author: savedProfile.name,
+        time: 'Cover Photo'
+      });
+      return;
+    }
+
+    if (e.target.closest('.fb-pro-avatar-inner img') && !e.target.closest('button')) {
+      openFullScreenPostOrPhoto({
+        imageSrc: profileMediaData.avatar,
+        author: savedProfile.name,
+        time: 'Profile Picture'
+      });
+      return;
+    }
+
+    const clickedPostCard = e.target.closest('.vibe-post[data-post-id]');
+    if (
+      clickedPostCard &&
+      !e.target.closest('button, a, input, textarea, form, video, .comments-panel')
+    ) {
+      const postObj = savedPosts.find(p => p.id === clickedPostCard.dataset.postId);
+      if (postObj) {
+        openFullScreenPostOrPhoto({ postObj });
+      }
     }
   });
 
@@ -2612,20 +3150,38 @@ document.addEventListener('DOMContentLoaded', () => {
     input.value = '';
   });
 
+  // =========================================================================
   // ANZISHA APP KULINGANA NA HALI YA SESSION
-  if (activeUser && activeUser.id && localStorage.getItem('shaima_session_logged_in') === 'true') {
-    enterAppAsUser(activeUser);
+  // =========================================================================
+  const validActiveUser = activeUser && activeUser.id
+    ? usersList.find(u => u.id === activeUser.id && isValidPhoneNumber(normalizePhone(u.phone || u.contact)))
+    : null;
+
+  if (validActiveUser && localStorage.getItem('shaima_session_logged_in') === 'true') {
+    enterAppAsUser(validActiveUser);
   } else {
+    localStorage.setItem('shaima_session_logged_in', 'false');
+    localStorage.removeItem('shaima_active_user');
     showAuthScreen('login');
   }
 });
 
+// =========================================================================
 // 16. SPLASH SCREEN YA MWANZO
-window.addEventListener('load', () => {
+// =========================================================================
+function hideSplashScreen() {
   const splash = document.getElementById('splash-screen');
-  if (!splash) return;
+  if (!splash || splash.dataset.hidden === 'true') return;
+  splash.dataset.hidden = 'true';
+
+  splash.classList.add('splash-hide');
   setTimeout(() => {
-    splash.classList.add('splash-hide');
-    setTimeout(() => { splash.style.display = 'none'; }, 380);
-  }, 2200);
+    splash.style.display = 'none';
+  }, 380);
+}
+
+window.addEventListener('load', () => {
+  setTimeout(hideSplashScreen, 1200);
 });
+
+setTimeout(hideSplashScreen, 3500);

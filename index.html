@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <!-- AUTH SCREEN -->
+    <!-- AUTH SCREEN -->
   <section id="auth-screen" class="auth-screen">
     <div class="auth-card">
       <div class="brand-lockup auth-brand">
@@ -40,8 +40,8 @@
 
       <form id="login-form" class="auth-form">
         <div class="input-card">
-          <label for="login-identifier">Namba ya Simu, Email au Username</label>
-          <input type="text" id="login-identifier" placeholder="mfano: 0712345678, jina@gmail.com au @username" required>
+          <label for="login-identifier">Namba ya Simu Iliyosajiliwa</label>
+          <input type="tel" id="login-identifier" placeholder="mfano: 0712345678 au +255712345678" required>
         </div>
         <div class="input-card">
           <label for="login-password">Nywila (Password)</label>
@@ -57,19 +57,34 @@
           <input type="text" id="signup-name" placeholder="Weka jina lako kamili" required>
         </div>
         <div class="input-card">
-          <label for="signup-contact">Namba ya Simu au Email</label>
-          <input type="text" id="signup-contact" placeholder="mfano: 0712345678 au jina@gmail.com" required>
+          <label for="signup-phone">Namba ya Simu (Lazima)</label>
+          <input type="tel" id="signup-phone" placeholder="mfano: 0712345678" required>
+        </div>
+        <div class="input-card">
+          <label for="signup-email">Email (Hiari)</label>
+          <input type="email" id="signup-email" placeholder="mfano: jina@gmail.com">
         </div>
         <div class="input-card">
           <label for="signup-handle">Username</label>
           <input type="text" id="signup-handle" placeholder="mfano: @username" required>
         </div>
         <div class="input-card">
-          <label for="signup-password">Tengeneza Nywila</label>
-          <input type="password" id="signup-password" placeholder="Angalau herufi 4" minlength="4" required>
+          <label for="signup-password">Tengeneza Nywila Kali</label>
+          <input type="password" id="signup-password" placeholder="Herufi + Namba (angalau 6)" minlength="6" required>
         </div>
+
+        <!-- Kisanduku cha OTP -->
+        <div id="signup-otp-box" class="input-card" hidden style="border:1px solid #d4ff00;">
+          <label for="signup-otp-input">🔐 Uthibitishaji wa Namba ya Simu (OTP)</label>
+          <p id="otp-hint-text" style="font-size:12px;margin:4px 0 8px;opacity:0.9;"></p>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="signup-otp-input" maxlength="6" inputmode="numeric" placeholder="Kodi ya tarakimu 6" style="flex:1;text-align:center;letter-spacing:3px;font-weight:700;">
+            <button type="button" id="btn-verify-otp" class="btn-post">Thibitisha</button>
+          </div>
+        </div>
+
         <p class="auth-error" id="signup-error-msg" hidden></p>
-        <button type="submit" class="btn-neon-full">Jisajili (Create Account)</button>
+        <button type="submit" class="btn-neon-full">Tuma Kodi & Jisajili</button>
       </form>
     </div>
   </section>
