@@ -4,7 +4,7 @@
   --bg-app: #090a0d;
   --bg-surface: #12141a;
   --bg-elevated: #1b1e27;
-  --bg-glass: rgba(18, 20, 26, 0.84);
+  --bg-glass: rgba(18, 20, 26, 0.86);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --neon-lime: #d4ff00;
@@ -19,11 +19,11 @@ body.theme-light {
   --bg-app: #f3f6fc;
   --bg-surface: #ffffff;
   --bg-elevated: #eaf0fa;
-  --bg-glass: rgba(255, 255, 255, 0.9);
+  --bg-glass: rgba(255, 255, 255, 0.92);
   --text-primary: #0f172a;
   --text-secondary: #64748b;
   --neon-lime: #1769ff;
-  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-subtle: rgba(15, 23, 42, 0.09);
   --shadow-glow: 0 10px 26px rgba(23, 105, 255, 0.08);
 }
 
@@ -35,6 +35,7 @@ body.theme-light {
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
   background: var(--bg-app);
   color: var(--text-primary);
@@ -43,15 +44,17 @@ body {
   min-height: 100vh;
   padding-bottom: 92px;
   transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
   font-family: inherit;
 }
 
-/* HEADER */
+/* HEADER YA JUU */
 .app-header {
   position: sticky;
   top: 0;
@@ -82,6 +85,7 @@ textarea {
   display: grid;
   place-items: center;
   box-shadow: 0 6px 18px rgba(23, 105, 255, 0.35);
+  flex-shrink: 0;
 }
 
 .brand-copy h1 {
@@ -89,6 +93,7 @@ textarea {
   font-weight: 800;
   letter-spacing: -0.6px;
   line-height: 1.05;
+  color: var(--text-primary);
 }
 
 .brand-copy h1 span {
@@ -120,7 +125,7 @@ textarea {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.2s ease;
+  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .tool-btn:active {
@@ -138,6 +143,10 @@ textarea {
 }
 
 /* PAGE SWITCHING */
+.app-shell {
+  min-height: calc(100vh - 150px);
+}
+
 .page {
   display: none;
   animation: fadeIn 0.2s ease;
@@ -158,7 +167,7 @@ textarea {
   }
 }
 
-/* STORIES */
+/* STORIES STRIP */
 .stories-wrap {
   padding: 14px 16px;
   border-bottom: 1px solid var(--border-subtle);
@@ -186,6 +195,7 @@ textarea {
   align-items: center;
   gap: 6px;
   cursor: pointer;
+  color: var(--text-primary);
 }
 
 .story-ring {
@@ -256,6 +266,9 @@ textarea {
   font-weight: 600;
   color: var(--text-secondary);
   white-space: nowrap;
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* COMPOSER CARD */
@@ -285,6 +298,13 @@ textarea {
   font-size: 16px;
   display: grid;
   place-items: center;
+  overflow: hidden;
+}
+
+.mini-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .mini-avatar.neon-av {
@@ -302,6 +322,10 @@ textarea {
   padding: 0 15px;
   font-size: 13px;
   outline: none;
+}
+
+.composer-top input::placeholder {
+  color: var(--text-secondary);
 }
 
 .composer-top input:focus {
@@ -332,12 +356,16 @@ textarea {
   cursor: pointer;
 }
 
+.chip-btn:hover {
+  color: var(--text-primary);
+}
+
 .btn-post {
   margin-left: auto;
   border: none;
   background: var(--neon-lime);
   color: #090a0d;
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
@@ -346,11 +374,6 @@ textarea {
   flex-shrink: 0;
   cursor: pointer;
 }
-
-body.theme-light .btn-post {
-  color: #ffffff;
-}
-
 
 body.theme-light .btn-post {
   color: #ffffff;
@@ -367,11 +390,13 @@ body.theme-light .btn-post {
 .feed-bar h2 {
   font-size: 16px;
   font-weight: 800;
+  color: var(--text-primary);
 }
 
 .vibe-pill {
   background: var(--bg-elevated);
   color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
   padding: 5px 11px;
   border-radius: 999px;
   font-size: 11px;
@@ -408,6 +433,7 @@ body.theme-light .btn-post {
   display: block;
   font-size: 14px;
   font-weight: 700;
+  color: var(--text-primary);
 }
 
 .author-info small {
@@ -432,6 +458,7 @@ body.theme-light .btn-post {
   font-size: 14px;
   line-height: 1.55;
   margin-bottom: 12px;
+  color: var(--text-primary);
 }
 
 .post-canvas {
@@ -465,7 +492,6 @@ body.theme-light .btn-post {
   margin-top: 4px;
 }
 
-/* FLOATING ACTION RAIL */
 .float-rail {
   position: absolute;
   right: 10px;
@@ -512,6 +538,7 @@ body.theme-light .btn-post {
 .post-tags span {
   background: var(--bg-elevated);
   color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
   padding: 5px 11px;
   border-radius: 999px;
   font-size: 11px;
@@ -564,7 +591,7 @@ body.theme-light .btn-post {
   margin-top: 8px;
 }
 
-/* PROFILE */
+/* PROFILE BASICS */
 .profile-topbar {
   display: flex;
   justify-content: space-between;
@@ -575,6 +602,7 @@ body.theme-light .btn-post {
 .profile-topbar h2 {
   font-size: 20px;
   font-weight: 800;
+  color: var(--text-primary);
 }
 
 .profile-right-tools {
@@ -702,7 +730,7 @@ body.theme-light .p-pill.active {
   color: #ffffff;
 }
 
-/* SEHEMU YA MENU, SETTINGS NA EDIT PROFILE SHEETS */
+/* SHEETS (MENU, SETTINGS, EDIT PROFILE, CREATE POST, CREATE STORY) */
 .sheet {
   display: none;
   position: fixed;
@@ -730,6 +758,7 @@ body.theme-light .p-pill.active {
 .sheet-header h3 {
   font-size: 19px;
   font-weight: 800;
+  color: var(--text-primary);
 }
 
 .sheet-profile-preview {
@@ -748,6 +777,7 @@ body.theme-light .p-pill.active {
   display: block;
   font-size: 14px;
   font-weight: 700;
+  color: var(--text-primary);
 }
 
 .sheet-profile-preview small {
@@ -881,6 +911,7 @@ body.theme-light .p-pill.active {
   gap: 12px;
   font-size: 14px;
   font-weight: 700;
+  color: var(--text-primary);
 }
 
 .menu-see-more-btn {
@@ -946,6 +977,7 @@ body.theme-light .p-pill.active {
   border-bottom: 1px solid var(--border-subtle);
   font-size: 14px;
   font-weight: 600;
+  color: var(--text-primary);
   cursor: pointer;
 }
 
@@ -997,13 +1029,17 @@ body.theme-light .p-pill.active {
   background: #090a0d;
 }
 
+body.theme-light .toggle input:checked + .toggle-slider::before {
+  background: #ffffff;
+}
+
 .btn-light-pill {
   width: 100%;
   padding: 14px;
   border-radius: 999px;
-  border: none;
-  background: #ffffff;
-  color: #090a0d;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
@@ -1036,6 +1072,10 @@ body.theme-light .p-pill.active {
   outline: none;
 }
 
+.input-card input::placeholder {
+  color: var(--text-secondary);
+}
+
 .btn-neon-full {
   width: 100%;
   padding: 15px;
@@ -1053,7 +1093,7 @@ body.theme-light .btn-neon-full {
   color: #ffffff;
 }
 
-/* BOTTOM NAVIGATION */
+/* BOTTOM NAVIGATION BAR */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -1107,7 +1147,7 @@ body.theme-light .nav-item.active {
   justify-content: center;
 }
 
-/* VITUFE VYA LIKE, COMMENT, SHARE NA MAONI NDANI YA KILA POST */
+/* POST ACTIONS & COMMENTS */
 .post-actions-bar {
   display: flex;
   justify-content: space-between;
@@ -1138,6 +1178,11 @@ body.theme-light .nav-item.active {
   color: var(--neon-lime);
 }
 
+body.theme-light .post-act-btn.liked {
+  border-color: var(--electric-blue);
+  color: var(--electric-blue);
+}
+
 .comments-panel {
   margin-top: 12px;
   padding-top: 10px;
@@ -1156,6 +1201,7 @@ body.theme-light .nav-item.active {
   font-size: 12px;
   margin-bottom: 8px;
   line-height: 1.4;
+  color: var(--text-primary);
 }
 
 .comment-bubble strong {
@@ -1200,7 +1246,7 @@ body.theme-light .comment-send-btn {
   color: #ffffff;
 }
 
-/* PREVIEW YA PICHA / REEL NA MEDIA NDANI YA POST */
+/* MEDIA PREVIEW & POST MEDIA */
 .media-preview-box {
   position: relative;
   margin-top: 12px;
@@ -1265,8 +1311,10 @@ body.theme-light .reel-badge-pill {
 .discover-header-bar h2 {
   font-size: 18px;
   font-weight: 800;
+  color: var(--text-primary);
 }
 
+/* SHARE MODAL */
 .share-modal {
   position: fixed;
   inset: 0;
@@ -1299,6 +1347,12 @@ body.theme-light .reel-badge-pill {
   margin-bottom: 12px;
 }
 
+.share-head h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
 .share-preview {
   font-size: 13px;
   color: var(--text-secondary);
@@ -1315,23 +1369,6 @@ body.theme-light .reel-badge-pill {
   color: var(--text-primary);
   font-size: 12px;
   margin-bottom: 14px;
-}
-
-.share-options {
-  display: flex;
-  gap: 10px;
-}
-
-.share-wa-btn {
-  flex: 1;
-  text-align: center;
-  text-decoration: none;
-  background: #25d366;
-  color: #090a0d;
-  padding: 10px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
 }
 
 .share-grid {
@@ -1377,7 +1414,7 @@ body.theme-light .reel-badge-pill {
   border-color: rgba(24, 119, 242, 0.45);
 }
 
-/* SKRINI YA LOGIN & SIGN UP */
+/* AUTH SCREEN (LOGIN & SIGN UP) */
 .auth-screen {
   position: fixed;
   inset: 0;
@@ -1389,6 +1426,7 @@ body.theme-light .reel-badge-pill {
   align-items: center;
   justify-content: center;
   padding: 18px;
+  overflow-y: auto;
 }
 
 .auth-screen.hidden-auth {
@@ -1439,6 +1477,10 @@ body.theme-light .auth-tab.active {
   color: #ffffff;
 }
 
+.auth-form[hidden] {
+  display: none !important;
+}
+
 .auth-error {
   color: #ff4d6d;
   font-size: 12px;
@@ -1447,7 +1489,26 @@ body.theme-light .auth-tab.active {
   text-align: center;
 }
 
-/* SPLASH SCREEN YA MWANZO */
+#signup-otp-box {
+  border: 1px solid var(--neon-lime) !important;
+  background: var(--bg-elevated);
+}
+
+#otp-hint-text {
+  font-size: 12px;
+  margin: 4px 0 8px;
+  opacity: 0.9;
+  color: var(--text-secondary);
+}
+
+#signup-otp-input {
+  flex: 1;
+  text-align: center;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+/* SPLASH SCREEN */
 .splash-screen {
   position: fixed;
   inset: 0;
@@ -1460,6 +1521,10 @@ body.theme-light .auth-tab.active {
   justify-content: center;
   padding: 24px;
   transition: opacity 0.45s ease, visibility 0.35s ease;
+}
+
+body.theme-light .splash-screen {
+  background: radial-gradient(circle at top, rgba(23, 105, 255, 0.14), transparent 55%), var(--bg-app);
 }
 
 .splash-screen.splash-hide {
@@ -1487,7 +1552,7 @@ body.theme-light .auth-tab.active {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 28px rgba(212, 255, 0, 0.35);
+  box-shadow: 0 0 28px rgba(23, 105, 255, 0.35);
   border: 2px solid var(--neon-lime);
   animation: splashPulse 1.3s ease-in-out infinite;
 }
@@ -1500,7 +1565,7 @@ body.theme-light .auth-tab.active {
 }
 
 .splash-title span {
-  color: var(--neon-lime);
+  color: var(--electric-blue);
 }
 
 .splash-tagline {
@@ -1525,8 +1590,8 @@ body.theme-light .auth-tab.active {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.14);
-  border-top-color: var(--neon-lime);
+  border: 3px solid var(--border-subtle);
+  border-top-color: var(--electric-blue);
   animation: spinLoader 0.85s linear infinite;
 }
 
@@ -1545,7 +1610,7 @@ body.theme-light .auth-tab.active {
   }
 }
 
-/* STORY VIEWER (MTINDO WA STORY + VIEWERS + PROGRESS) */
+/* STORY VIEWER */
 .story-viewer-modal[hidden] {
   display: none !important;
 }
@@ -1605,6 +1670,24 @@ body.theme-light .auth-tab.active {
   margin-bottom: 8px;
 }
 
+.story-viewer-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.story-viewer-author strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.story-viewer-author small {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+}
+
 .fb-story-top-actions {
   display: flex;
   align-items: center;
@@ -1631,6 +1714,8 @@ body.theme-light .auth-tab.active {
   justify-content: center;
   gap: 10px;
   overflow-y: auto;
+  touch-action: none;
+  user-select: none;
 }
 
 .story-viewer-stage {
@@ -1691,6 +1776,10 @@ body.theme-light .auth-tab.active {
   gap: 6px;
   margin-bottom: 10px;
   font-size: 14px;
+}
+
+.fb-eye-icon {
+  font-size: 15px;
 }
 
 .fb-story-footer-row {
@@ -1758,7 +1847,7 @@ body.theme-light .auth-tab.active {
   color: #d1d5db;
 }
 
-/* SEHEMU YA KUPOST PICHA */
+/* PHOTO PICKER & LIGHTBOX VIEWER */
 .photo-picker-row {
   display: flex;
   align-items: center;
@@ -1808,10 +1897,6 @@ body.theme-light .auth-tab.active {
   display: block;
   border-radius: 14px;
   margin-top: 10px;
-}
-
-/* KUANGALIA PICHA KUBWA (VIEWER) & KITUFE CHA KUFUTA PICHA */
-.post-uploaded-img {
   cursor: zoom-in;
   transition: transform 0.2s ease;
 }
@@ -1843,6 +1928,8 @@ body.theme-light .auth-tab.active {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  max-width: 480px;
+  margin: 0 auto;
 }
 
 .image-viewer-modal[hidden] {
@@ -1860,8 +1947,8 @@ body.theme-light .auth-tab.active {
   z-index: 2;
   max-width: 440px;
   width: 100%;
-  background: var(--bg-card, #141720);
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 18px;
   padding: 12px;
   text-align: center;
@@ -1894,11 +1981,11 @@ body.theme-light .auth-tab.active {
 .image-viewer-caption {
   margin-top: 10px;
   font-size: 13px;
-  color: var(--text-secondary, #b8beca);
+  color: var(--text-secondary);
   word-break: break-word;
 }
 
-/* MENU YA ALAMA YA PLUS (+) KAMA FACEBOOK */
+/* PLUS (+) CREATE MENU & CREATE SHEETS */
 .create-menu-backdrop {
   position: fixed;
   inset: 0;
@@ -1957,7 +2044,6 @@ body.theme-light .auth-tab.active {
   text-align: center;
 }
 
-/* DIRISHA KAMILI LA KUUNDA POST (CREATE POST SHEET) */
 .create-post-author {
   display: flex;
   align-items: center;
@@ -1969,6 +2055,7 @@ body.theme-light .auth-tab.active {
   display: block;
   font-size: 15px;
   font-weight: 800;
+  color: var(--text-primary);
 }
 
 .create-post-author small {
@@ -1988,6 +2075,10 @@ body.theme-light .auth-tab.active {
   line-height: 1.5;
   resize: none;
   outline: none;
+}
+
+.modal-post-textarea::placeholder {
+  color: var(--text-secondary);
 }
 
 .modal-post-textarea:focus {
@@ -2025,6 +2116,8 @@ body.theme-light .auth-tab.active {
 .create-tool-row:active {
   background: var(--bg-elevated);
 }
+
+/* CHAT INBOX & THREADS */
 .chat-inbox-shell {
   background: var(--bg-app);
   color: var(--text-primary);
@@ -2049,6 +2142,7 @@ body.theme-light .auth-tab.active {
   font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.5px;
+  color: var(--text-primary);
 }
 
 .chat-topbar-right {
@@ -2087,6 +2181,10 @@ body.theme-light .auth-tab.active {
   align-items: center;
   gap: 8px;
   padding: 0 14px;
+}
+
+.chat-search-icon {
+  font-size: 14px;
 }
 
 .chat-search-box input {
@@ -2215,6 +2313,10 @@ body.theme-light .auth-tab.active {
 
 .chat-tab.active {
   background: rgba(23, 105, 255, 0.18);
+  color: var(--electric-blue);
+}
+
+body:not(.theme-light) .chat-tab.active {
   color: #6ea8ff;
 }
 
@@ -2237,7 +2339,7 @@ body.theme-light .auth-tab.active {
 }
 
 .thread-row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-surface);
 }
 
 .thread-avatar-box {
@@ -2390,6 +2492,12 @@ body.theme-light .auth-tab.active {
   font-weight: 800;
   cursor: pointer;
 }
+
+body.theme-light .chat-send-btn {
+  color: #ffffff;
+}
+
+/* CHAT THREAD VIEW */
 .chat-thread-view {
   position: fixed;
   inset: 0;
@@ -2487,21 +2595,6 @@ body.theme-light .auth-tab.active {
   gap: 10px;
 }
 
-.thread-timestamp {
-  text-align: center;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  color: var(--text-secondary);
-  margin: 6px 0;
-}
-
-.thread-reply-context {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-bottom: 4px;
-}
-
 .msg-row {
   display: flex;
   flex-direction: column;
@@ -2535,34 +2628,6 @@ body.theme-light .auth-tab.active {
 .msg-row.incoming .msg-bubble {
   background: var(--bg-elevated);
   color: var(--text-primary);
-}
-
-.msg-link-bubble {
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: #1877f2;
-  color: #ffffff;
-  font-size: 14px;
-  text-decoration: underline;
-  word-break: break-all;
-}
-
-.msg-media-card {
-  width: 210px;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-}
-
-.msg-media-preview {
-  height: 220px;
-  background: linear-gradient(135deg, #273043, #131722);
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .msg-seen-tag {
@@ -2610,62 +2675,8 @@ body.theme-light .auth-tab.active {
   font-size: 14px;
   outline: none;
 }
-.fb-story-segments {
-  display: flex;
-  gap: 5px;
-  width: 100%;
-  margin-bottom: 10px;
-}
 
-.fb-story-seg {
-  flex: 1;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.fb-story-seg-fill {
-  height: 100%;
-  width: 0%;
-  background: #ffffff;
-  transition: width 0.2s linear;
-}
-
-.fb-story-body {
-  touch-action: none;
-  user-select: none;
-}
-.story-other-reply-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 10px;
-}
-
-.story-other-reply-input {
-  flex: 1;
-  height: 38px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  padding: 0 14px;
-  font-size: 13px;
-  outline: none;
-}
-
-.story-other-react-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  font-size: 16px;
-  cursor: pointer;
-}
+/* VIDEO VIEWER & ACCOUNT DASHBOARD */
 .video-viewer-modal {
   position: fixed;
   inset: 0;
@@ -2680,11 +2691,11 @@ body.theme-light .auth-tab.active {
 .video-viewer-card {
   width: 100%;
   max-width: 440px;
-  background: #12151e;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 18px;
   padding: 14px;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .video-viewer-top {
@@ -2695,9 +2706,9 @@ body.theme-light .auth-tab.active {
 }
 
 .video-viewer-close {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  border: none;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
   padding: 6px 12px;
   cursor: pointer;
@@ -2723,8 +2734,8 @@ body.theme-light .auth-tab.active {
   margin-top: 14px;
   padding: 14px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
 }
 
 .shaima-dash-grid {
@@ -2737,24 +2748,29 @@ body.theme-light .auth-tab.active {
 .shaima-dash-box {
   padding: 12px;
   border-radius: 12px;
-  background: rgba(15, 18, 28, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
 }
 
 .shaima-dash-box strong {
   display: block;
   font-size: 18px;
-  color: #d4ff00;
+  color: var(--neon-lime);
+}
+
+body.theme-light .shaima-dash-box strong {
+  color: var(--electric-blue);
 }
 
 .shaima-dash-box span {
   font-size: 12px;
-  opacity: 0.8;
+  color: var(--text-secondary);
 }
-/* ===== FACEBOOK-STYLE PROFILE LAYOUT (SHAIMA BOOK) ===== */
+
+/* FACEBOOK-STYLE PROFILE LAYOUT */
 .fb-pro-wrap {
   padding-bottom: 90px;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .fb-pro-cover {
@@ -2763,7 +2779,15 @@ body.theme-light .auth-tab.active {
   background: linear-gradient(135deg, #10192b 0%, #1d3557 50%, #0b0e14 100%);
   background-size: cover;
   background-position: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.fb-pro-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .fb-pro-cover-top-actions {
@@ -2774,6 +2798,7 @@ body.theme-light .auth-tab.active {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  z-index: 3;
 }
 
 .fb-pro-circle-btn {
@@ -2794,6 +2819,7 @@ body.theme-light .auth-tab.active {
   position: absolute;
   right: 14px;
   bottom: 14px;
+  z-index: 3;
 }
 
 .fb-pro-avatar-zone {
@@ -2806,15 +2832,16 @@ body.theme-light .auth-tab.active {
 }
 
 .fb-pro-thought-pill {
-  background: rgba(34, 38, 48, 0.94);
-  color: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
   padding: 7px 14px;
   font-size: 12px;
   margin-bottom: -12px;
   z-index: 2;
   cursor: pointer;
+  box-shadow: var(--shadow-glow);
 }
 
 .fb-pro-avatar-ring {
@@ -2823,8 +2850,8 @@ body.theme-light .auth-tab.active {
   height: 132px;
   border-radius: 50%;
   padding: 4px;
-  background: #12151e;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  background: var(--bg-app);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .fb-pro-avatar-inner {
@@ -2851,8 +2878,9 @@ body.theme-light .auth-tab.active {
   position: absolute;
   right: 2px;
   bottom: 4px;
-  background: #2b303d;
-  border: 2px solid #12151e;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 2px solid var(--bg-app);
 }
 
 .fb-pro-identity {
@@ -2864,23 +2892,24 @@ body.theme-light .auth-tab.active {
   font-size: 24px;
   font-weight: 800;
   margin: 0;
+  color: var(--text-primary);
 }
 
 .fb-pro-stats {
   margin-top: 6px;
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-secondary);
 }
 
 .fb-pro-stats strong {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .fb-pro-bio-line {
   margin-top: 8px;
   font-size: 13px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--text-secondary);
 }
 
 .fb-pro-cta-row {
@@ -2908,9 +2937,9 @@ body.theme-light .auth-tab.active {
 .fb-pro-btn-secondary {
   height: 40px;
   border-radius: 10px;
-  border: none;
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
   font-weight: 700;
   font-size: 14px;
   display: inline-flex;
@@ -2925,7 +2954,7 @@ body.theme-light .auth-tab.active {
   align-items: center;
   gap: 8px;
   padding: 8px 16px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .fb-pro-tab {
@@ -2933,79 +2962,28 @@ body.theme-light .auth-tab.active {
   border-radius: 999px;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--text-secondary);
   font-weight: 600;
   font-size: 13.5px;
   cursor: pointer;
 }
 
 .fb-pro-tab.active {
-  background: rgba(24, 119, 242, 0.22);
+  background: rgba(24, 119, 242, 0.16);
+  color: var(--electric-blue);
+}
+
+body:not(.theme-light) .fb-pro-tab.active {
   color: #58a6ff;
 }
 
-.fb-pro-details-card {
-  padding: 14px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.fb-pro-details-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.fb-pro-detail-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.fb-pro-posts-zone {
-  padding: 12px 16px;
-}
-.fb-pro-cover {
-  position: relative;
-  height: 195px;
-  background: linear-gradient(135deg, #10192b 0%, #1d3557 50%, #0b0e14 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.fb-pro-cover-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.fb-pro-cover-top-actions {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 3;
-}
-
-.fb-pro-cover-cam {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 3;
-}
-
+.fb-pro-details-card,
 .fb-pro-info-group {
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
+.fb-pro-details-head,
 .fb-pro-info-title-row {
   display: flex;
   align-items: center;
@@ -3017,19 +2995,21 @@ body.theme-light .auth-tab.active {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
+  color: var(--text-primary);
 }
 
+.fb-pro-detail-item,
 .fb-pro-info-row {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 6px 0;
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
 }
 
 .fb-pro-info-row strong {
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--text-secondary);
   font-weight: 600;
   margin-right: 4px;
 }
@@ -3038,8 +3018,8 @@ body.theme-light .auth-tab.active {
   margin-top: 10px;
   padding: 12px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   display: grid;
   gap: 8px;
 }
@@ -3049,12 +3029,18 @@ body.theme-light .auth-tab.active {
   width: 100%;
   height: 36px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #0d1017;
-  color: #ffffff;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
   padding: 0 10px;
   font-size: 13px;
 }
+
+.fb-pro-posts-zone {
+  padding: 12px 16px;
+}
+
+/* REELS SHELL */
 .shaima-reels-shell {
   padding: 12px 14px 24px;
 }
@@ -3082,13 +3068,13 @@ body.theme-light .auth-tab.active {
   display: flex;
   gap: 18px;
   margin-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .shaima-reels-subtab {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 700;
   padding: 8px 2px;
@@ -3097,7 +3083,7 @@ body.theme-light .auth-tab.active {
 }
 
 .shaima-reels-subtab.active {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .shaima-reels-subtab.active::after {
@@ -3107,7 +3093,7 @@ body.theme-light .auth-tab.active {
   right: 0;
   bottom: 0;
   height: 2.5px;
-  background: #d4ff00;
+  background: var(--neon-lime);
   border-radius: 2px;
 }
 
@@ -3117,7 +3103,7 @@ body.theme-light .auth-tab.active {
   overflow: hidden;
   min-height: 470px;
   background: linear-gradient(160deg, #4b1d95 0%, #831843 55%, #1e1b4b 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -3229,13 +3215,19 @@ body.theme-light .auth-tab.active {
   margin-top: 10px;
   gap: 10px;
 }
+
+/* LANGUAGE & PAGE MODALS */
 .shaima-lang-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
   font-weight: 700;
-  color: #d4ff00;
+  color: var(--neon-lime);
+}
+
+body.theme-light .shaima-lang-badge {
+  color: var(--electric-blue);
 }
 
 .shaima-lang-toast {
@@ -3243,16 +3235,17 @@ body.theme-light .auth-tab.active {
   left: 50%;
   bottom: 84px;
   transform: translateX(-50%);
-  background: rgba(16, 20, 30, 0.95);
-  color: #ffffff;
-  border: 1px solid rgba(212, 255, 0, 0.45);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--neon-lime);
   padding: 8px 16px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   z-index: 9999;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-glow);
 }
+
 .shaima-page-modal {
   position: fixed;
   inset: 0;
@@ -3263,6 +3256,8 @@ body.theme-light .auth-tab.active {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  max-width: 480px;
+  margin: 0 auto;
 }
 
 .shaima-page-card {
@@ -3270,12 +3265,12 @@ body.theme-light .auth-tab.active {
   max-width: 440px;
   max-height: 88vh;
   overflow-y: auto;
-  background: #12151f;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 20px;
   padding: 18px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
 .shaima-page-header {
@@ -3302,17 +3297,17 @@ body.theme-light .auth-tab.active {
 .shaima-page-form textarea {
   width: 100%;
   box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 10px 12px;
   font-size: 13.5px;
 }
 
 .shaima-page-banner {
-  background: linear-gradient(135deg, rgba(23, 105, 255, 0.35), rgba(212, 255, 0, 0.18));
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, rgba(23, 105, 255, 0.25), rgba(212, 255, 0, 0.14));
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 14px;
@@ -3322,9 +3317,9 @@ body.theme-light .auth-tab.active {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
   border-radius: 12px;
   padding: 7px 11px;
   font-size: 12px;
@@ -3333,69 +3328,53 @@ body.theme-light .auth-tab.active {
   margin-right: 8px;
   margin-top: 8px;
 }
-/* ===== MWONDEKANO SAFI WA KAMERA, RECORD & FILTERS (SHAIMA BOOK) ===== */
-.cam-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9800;
-  background: rgba(5, 7, 12, 0.94);
-  backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
+
+/* CAMERA & RECORD STUDIO */
+#shaima-camera-record-modal {
   max-width: 480px;
   margin: 0 auto;
+  background: var(--bg-app) !important;
+  color: var(--text-primary);
 }
 
-.cam-modal-backdrop[hidden] {
-  display: none !important;
+#cam-rec-title {
+  color: var(--text-primary) !important;
+  font-size: 14px;
+  font-weight: 800;
 }
 
-.cam-studio-shell {
+#cam-flip-btn,
+#cam-close-btn {
+  background: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cam-rec-video {
   width: 100%;
   height: 100%;
-  max-height: 92dvh;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 26px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
-  overflow: hidden;
+  max-height: 62vh;
+  object-fit: cover;
+  display: block;
+  border-radius: 16px;
+  transition: filter 0.2s ease;
 }
 
-.cam-studio-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.cam-studio-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--text-primary);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.cam-rec-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 59, 92, 0.18);
-  border: 1px solid rgba(255, 59, 92, 0.55);
-  color: #ff4d6d;
+#cam-rec-timer {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #e11d48;
+  color: #ffffff;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
+  font-size: 12px;
+  font-weight: 700;
   animation: recBlink 1s infinite;
 }
 
@@ -3404,117 +3383,918 @@ body.theme-light .auth-tab.active {
   50% { opacity: 0.45; }
 }
 
-.cam-viewfinder-box {
-  position: relative;
-  flex: 1;
-  min-height: 260px;
-  border-radius: 20px;
-  overflow: hidden;
-  background: #050608;
-  border: 1px solid var(--border-subtle);
+#cam-filters-bar {
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#cam-rec-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: filter 0.2s ease;
-}
-
-.cam-filters-strip {
-  display: flex;
-  gap: 7px;
+  gap: 6px;
   overflow-x: auto;
+  padding-bottom: 8px;
   scrollbar-width: none;
-  padding: 4px 2px;
 }
 
-.cam-filters-strip::-webkit-scrollbar {
+#cam-filters-bar::-webkit-scrollbar {
   display: none;
 }
 
-.cam-filter-pill,
 #cam-filters-bar button {
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-secondary);
-  padding: 6px 13px;
+  padding: 6px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.18s ease;
 }
 
-.cam-filter-pill.active,
 #cam-filters-bar button.active {
   background: var(--neon-lime);
   color: #090a0d;
   border-color: var(--neon-lime);
-  box-shadow: 0 4px 14px rgba(212, 255, 0, 0.28);
 }
 
-body.theme-light .cam-filter-pill.active,
 body.theme-light #cam-filters-bar button.active {
   color: #ffffff;
 }
 
-.cam-controls-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding-top: 4px;
+#cam-snap-photo-btn {
+  background: var(--neon-lime) !important;
+  color: #090a0d !important;
+  border-radius: 12px;
 }
 
-.cam-action-btn {
-  height: 44px;
-  border-radius: 14px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s ease;
+body.theme-light #cam-snap-photo-btn {
+  color: #ffffff !important;
 }
 
-.cam-action-btn:active {
-  transform: scale(0.96);
-}
-
-.cam-action-btn.snap {
-  background: var(--neon-lime);
-  color: #090a0d;
-  border-color: var(--neon-lime);
-}
-
-body.theme-light .cam-action-btn.snap {
-  color: #ffffff;
-}
-
-.cam-action-btn.record {
+#cam-toggle-record-btn {
+  padding: 11px;
+  border-radius: 12px;
+  border: none;
   background: linear-gradient(135deg, #e11d48, #ff3cac);
   color: #ffffff;
-  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-#post-inline-filter-bar,
-#modal-inline-filter-bar,
-#story-inline-filter-bar {
+/* CREATOR DASHBOARD */
+.creator-dash-wrap {
+  padding: 14px 16px 96px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.creator-dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.creator-dash-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.creator-dash-top-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
   scrollbar-width: none;
 }
 
-#post-inline-filter-bar::-webkit-scrollbar,
-#modal-inline-filter-bar::-webkit-scrollbar,
-#story-inline-filter-bar::-webkit-scrollbar {
+.creator-dash-top-tabs::-webkit-scrollbar {
   display: none;
+}
+
+.creator-pill-btn {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.creator-pill-btn.active {
+  background: #3b465e;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+body.theme-light .creator-pill-btn.active {
+  background: var(--electric-blue);
+  color: #ffffff;
+}
+
+.creator-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 18px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.creator-alert-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.creator-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 12px;
+}
+
+.creator-section-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.creator-section-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: -6px 0 12px;
+}
+
+.creator-weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.creator-ring-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.creator-ring-circle {
+  --pct: 20%;
+  --ring-color: #38bdf8;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: conic-gradient(
+    var(--ring-color) var(--pct),
+    rgba(255, 255, 255, 0.14) var(--pct) 100%
+  );
+}
+
+body.theme-light .creator-ring-circle {
+  background: conic-gradient(
+    var(--ring-color) var(--pct),
+    rgba(0, 0, 0, 0.12) var(--pct) 100%
+  );
+}
+
+.creator-ring-inner {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: var(--bg-app);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.creator-ring-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.creator-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.creator-metric-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 13px 14px;
+  min-width: 0;
+}
+
+.creator-metric-title {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.creator-metric-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.creator-metric-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.creator-trend-down {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f87171;
+  white-space: nowrap;
+}
+
+.creator-trend-up {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4ade80;
+  white-space: nowrap;
+}
+
+.creator-trend-flat {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.creator-content-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.creator-latest-post-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.creator-post-mini-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.creator-post-preview-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.creator-side-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+/* ===== FULLSCREEN PHOTO POST + EDIT + MUSIC ===== */
+.shaima-fs-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: #07090e;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.shaima-fs-screen[hidden],
+.shaima-fs-panel[hidden] {
+  display: none !important;
+}
+
+.shaima-fs-top {
+  padding: 10px 12px;
+  background: rgba(12, 16, 24, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shaima-fs-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.shaima-fs-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.shaima-fs-badge {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #93c5fd;
+}
+
+.shaima-fs-post-btn {
+  border: none;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+.shaima-fs-caption {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: #111622;
+  color: #fff;
+  padding: 8px 10px;
+  font-size: 14px;
+  resize: none;
+  outline: none;
+  margin-bottom: 8px;
+}
+
+.shaima-fs-music-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.shaima-fs-music-chip {
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  background: rgba(37, 99, 235, 0.18);
+  color: #dbeafe;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shaima-fs-music-select {
+  flex: 1;
+  min-width: 140px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #141926;
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.shaima-fs-upload-audio {
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  background: rgba(250, 204, 21, 0.14);
+  color: #fef08a;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shaima-fs-canvas-area {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+#shaima-fs-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.shaima-fs-overlays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shaima-fs-sticker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 34px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.shaima-fs-panel {
+  background: rgba(15, 19, 28, 0.96);
+  padding: 10px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shaima-fs-row-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.fs-sticker-btn,
+.fs-filter-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1c2230;
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fs-filter-btn.active {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.shaima-fs-bottom-bar {
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 12px 14px;
+  background: #0c1018;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shaima-fs-tool-btn {
+  border: none;
+  background: #171d2b;
+  color: #fff;
+  border-radius: 12px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* ===== SHAIMA ARTIST MUSIC LIBRARY ===== */
+.shaima-ml-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10100;
+  background: rgba(4, 6, 11, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.shaima-ml-overlay[hidden],
+.shaima-ml-panel[hidden] {
+  display: none !important;
+}
+
+.shaima-ml-card {
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: #111520;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f4f6fb;
+  padding: 14px;
+}
+
+.shaima-ml-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.shaima-ml-top h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.shaima-ml-x {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+
+.shaima-ml-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.shaima-ml-tab {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #181e2d;
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shaima-ml-tab.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.shaima-ml-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0b0e16;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.shaima-ml-notice {
+  background: rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #dbeafe;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.shaima-ml-file-box {
+  display: block;
+  text-align: center;
+  border: 1px dashed rgba(250, 204, 21, 0.55);
+  background: rgba(250, 204, 21, 0.08);
+  color: #fef08a;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+
+.shaima-ml-sub {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+.shaima-ml-primary,
+.shaima-ml-secondary {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.shaima-ml-primary {
+  background: #2563eb;
+  color: #fff;
+}
+
+.shaima-ml-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  margin-bottom: 10px;
+}
+
+.shaima-ml-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.shaima-ml-inline .shaima-ml-input {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.shaima-ml-inline .shaima-ml-secondary {
+  width: auto;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.shaima-ml-feedback {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.shaima-ml-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.shaima-song-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #171c2b;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.shaima-song-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.shaima-song-artist {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.shaima-song-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.shaima-mini-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #2563eb;
+  color: #fff;
+}
+
+.shaima-mini-btn.warn {
+  background: #dc2626;
+}
+/* ===== KADI YA NAMBA YA MALIPO YA MSANII ===== */
+.shaima-ml-paybox {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.shaima-ml-pay-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #86efac;
+  margin-bottom: 4px;
+}
+
+.shaima-ml-pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+/* ===== ZUIA MUAMALA ID KUJIFICHA AU KUKATWA KWENYE ADMIN ===== */
+.shaima-ml-card,
+.shaima-ml-panel,
+.shaima-song-row,
+.shaima-song-row > div {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.shaima-song-title,
+.shaima-song-artist,
+.shaima-admin-profile-box,
+.shaima-ml-sub {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.shaima-tx-clean-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(74, 222, 128, 0.25);
+  color: #86efac;
+  font-size: 12px;
+}
+/* ===== MUONEKANO WA Picha 1000166655.jpg (SAFU MBILI SAFI) ===== */
+#shaima-music-modal.shaima-ml-overlay {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  overflow-x: auto;
+}
+
+#shaima-music-modal[hidden] {
+  display: none;
+}
+
+#shaima-music-modal .shaima-ml-card {
+  width: 48%;
+  min-width: 170px;
+  max-width: 340px;
+  max-height: 85vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+#shaima-music-modal .shaima-ml-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#shaima-music-modal .shaima-ml-tabs .shaima-ml-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 6px;
+  font-size: 11px;
+  white-space: normal;
+  text-align: center;
+}
+
+#shaima-music-modal .shaima-ml-input,
+#shaima-music-modal .shaima-ml-primary,
+#shaima-music-modal .shaima-ml-secondary,
+#shaima-music-modal .shaima-ml-file-box {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+
+#shaima-music-modal .shaima-ml-sub,
+#shaima-music-modal .shaima-song-title,
+#shaima-music-modal .shaima-song-artist,
+#shaima-music-modal .shaima-ml-pay-title {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+/* ===== UPANA SAFI WA MODAL KWENYE SIMU (SIYO MWEMBAMBA / KATOGO) ===== */
+#shaima-music-modal.shaima-ml-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+#shaima-music-modal[hidden] {
+  display: none;
+}
+
+#shaima-music-modal .shaima-ml-card {
+  width: 95%;
+  max-width: 460px;
+  min-width: 0;
+  max-height: 86vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+#shaima-music-modal .shaima-ml-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+#shaima-music-modal .shaima-ml-tabs .shaima-ml-tab {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#shaima-music-modal .shaima-ml-input,
+#shaima-music-modal .shaima-ml-primary,
+#shaima-music-modal .shaima-ml-secondary,
+#shaima-music-modal .shaima-ml-file-box {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 13px;
+}
+/* ===== FICHA ADMIN KABISA KWA WATUMIAJI WA KAWAIDA ===== */
+body:not(.shaima-owner-active) #shaima-music-modal [data-ml-tab="admin"],
+body:not(.shaima-owner-active) #shaima-music-modal #ml-panel-admin,
+body:not(.shaima-owner-active) #shaima-admin-dashboard-modal {
+  display: none !important;
+}
+/* ===== SHAIMA BOOK - MWONEKANO SAFI WA MWISHO ===== */
+body:not(.shaima-owner-mode) #shaima-music-modal [data-ml-tab="admin"],
+body:not(.shaima-owner-mode) [data-ml-tab="admin"],
+body:not(.shaima-owner-mode) #ml-panel-admin,
+body:not(.shaima-owner-mode) #shaima-admin-gate,
+body:not(.shaima-owner-mode) #shaima-admin-workspace {
+  display: none !important;
+}
+
+#shaima-music-modal.shaima-ml-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+#shaima-music-modal[hidden] {
+  display: none;
+}
+
+#shaima-music-modal .shaima-ml-card {
+  width: 100%;
+  max-width: 450px;
+  max-height: 86vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+#shaima-music-modal input,
+#shaima-music-modal button {
+  box-sizing: border-box;
 }

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a0d">
+  <title>Creator Dashboard — SHAIMA BOOK</title>
+  <style>
+    :root {
+      --bg-app: #090a0d;
+      --bg-surface: #12141a;
+      --bg-elevated: #1a1e28;
+      --text-primary: #f4f6fb;
+      --text-secondary: #9aa2b2;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --accent-blue: #2563eb;
+      --accent-lime: #a3e635;
+    }
+
+    body.theme-light {
+      --bg-app: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef1f6;
+      --text-primary: #0f172a;
+      --text-secondary: #5b6578;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .dash-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 16px 54px;
+    }
+
+    .dash-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dash-top h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dash-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-btn-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 16px;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .dash-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-lime));
+      color: #090a0d;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .dash-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .dash-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dash-tab {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .dash-tab.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .dash-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dash-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .dash-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .dash-card-head h2,
+    .dash-card h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dash-card-head span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .dash-rings {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      text-align: center;
+    }
+
+    .dash-ring-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dash-ring {
+      --p: 0%;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--accent-lime) var(--p), rgba(148, 163, 184, 0.2) var(--p) 100%);
+    }
+
+    .dash-ring-hole {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dash-ring-box small {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dash-stat {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dash-stat span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .dash-stat strong {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dash-latest-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .dash-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dash-post-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .dash-post-item strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .dash-post-item p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    .dash-muted {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-wrap">
+    <header class="dash-top">
+      <button type="button" class="dash-btn-circle" id="btn-back" aria-label="Rudi">←</button>
+      <h1>Creator Dashboard</h1>
+      <div class="dash-top-actions">
+        <button type="button" class="dash-btn-circle" id="btn-refresh" aria-label="Sasisha">↻</button>
+        <div class="dash-avatar" id="user-avatar">S</div>
+      </div>
+    </header>
+
+    <div class="dash-tabs" role="tablist">
+      <button type="button" class="dash-tab active" data-tab="overview">Overview</button>
+      <button type="button" class="dash-tab" data-tab="posts">My Posts</button>
+      <button type="button" class="dash-tab" data-tab="monetise">Monetise</button>
+    </div>
+
+    <main id="panel-overview" class="dash-panel">
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>This week</h2>
+          <span>Target</span>
+        </div>
+        <div class="dash-rings">
+          <div class="dash-ring-box">
+            <div class="dash-ring" id="ring-posts" style="--p: 0%;">
+              <div class="dash-ring-hole"><span id="val-posts">0/7</span></div>
+            </div>
+            <small>Posts</small>
+          </div>
+          <div class="dash-ring-box">
+            <div class="dash-ring" id="ring-stories" style="--p: 0%;">
+              <div class="dash-ring-hole"><span id="val-stories">0/14</span></div>
+            </div>
+            <small>Stories</small>
+          </div>
+          <div class="dash-ring-box">
+            <div class="dash-ring" id="ring-comments" style="--p: 0%;">
+              <div class="dash-ring-hole"><span id="val-comments">0/10</span></div>
+            </div>
+            <small>Comments</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="dash-grid">
+        <div class="dash-stat">
+          <span>Total Views</span>
+          <strong id="stat-views">0</strong>
+        </div>
+        <div class="dash-stat">
+          <span>Total Likes</span>
+          <strong id="stat-likes">0</strong>
+        </div>
+        <div class="dash-stat">
+          <span>Total Posts</span>
+          <strong id="stat-posts">0</strong>
+        </div>
+        <div class="dash-stat">
+          <span>Total Stories</span>
+          <strong id="stat-stories">0</strong>
+        </div>
+      </section>
+
+      <section class="dash-card">
+        <div class="dash-card-head">
+          <h2>Latest post</h2>
+          <span id="latest-views">0 views</span>
+        </div>
+        <p class="dash-latest-text" id="latest-text">Bado hujaweka chapisho lolote.</p>
+      </section>
+    </main>
+
+    <section id="panel-posts" class="dash-panel" hidden>
+      <div class="dash-card">
+        <h2>Machapisho Yako</h2>
+        <div id="posts-list" class="dash-list">
+          <p class="dash-muted">Hakuna machapisho bado.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-monetise" class="dash-panel" hidden>
+      <div class="dash-card">
+        <h2>Monetisation</h2>
+        <div class="dash-grid" style="margin-top: 10px;">
+          <div class="dash-stat">
+            <span>Est. Earnings</span>
+            <strong>$0.00</strong>
+          </div>
+          <div class="dash-stat">
+            <span>Status</span>
+            <strong>Growing</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      function readStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const data = JSON.parse(raw);
+          return data ?? fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function applyTheme() {
+        try {
+          if (localStorage.getItem("shaima_theme") === "light") {
+            document.body.classList.add("theme-light");
+          } else {
+            document.body.classList.remove("theme-light");
+          }
+        } catch (_) {}
+      }
+
+      function setRing(ringId, valId, current, goal) {
+        const ring = document.getElementById(ringId);
+        const val = document.getElementById(valId);
+        const count = Math.max(0, Number(current) || 0);
+        const target = Math.max(1, Number(goal) || 1);
+        const percent = Math.min(100, Math.round((count / target) * 100));
+        if (ring) ring.style.setProperty("--p", percent + "%");
+        if (val) val.textContent = count + "/" + target;
+      }
+
+      function loadDashboard() {
+        applyTheme();
+
+        const user = readStorage("shaima_active_user", null) || readStorage("shaima_profile", null) || {};
+        const userName = String(user.name || "").trim();
+        const userId = String(user.id || "").trim();
+
+        const avatar = document.getElementById("user-avatar");
+        if (avatar) {
+          avatar.textContent = (userName || "S").charAt(0).toUpperCase() || "S";
+        }
+
+        const rawPosts = readStorage("shaima_posts", []);
+        const rawStories = readStorage("shaima_stories", []);
+        const posts = Array.isArray(rawPosts) ? rawPosts : [];
+        const stories = Array.isArray(rawStories) ? rawStories : [];
+
+        const minePosts = (userId || userName)
+          ? posts.filter(function (p) {
+              return (
+                (userId && String(p.ownerId || "") === userId) ||
+                (userName && String(p.author || "").trim().toLowerCase() === userName.toLowerCase())
+              );
+            })
+          : posts;
+
+        const mineStories = (userId || userName)
+          ? stories.filter(function (s) {
+              return (
+                (userId && String(s.ownerId || "") === userId) ||
+                (userName && String(s.author || "").trim().toLowerCase() === userName.toLowerCase())
+              );
+            })
+          : stories;
+
+        const shownPosts = minePosts.length > 0 ? minePosts : posts;
+        const shownStories = mineStories.length > 0 ? mineStories : stories;
+
+        let viewsTotal = 0;
+        let likesTotal = 0;
+        let commentsTotal = 0;
+
+        shownPosts.forEach(function (post) {
+          viewsTotal += Number(post.views || 0) || 0;
+          likesTotal += Number(post.likes || 0) || 0;
+          if (Array.isArray(post.comments)) {
+            commentsTotal += post.comments.length;
+          } else if (typeof post.comments === "number") {
+            commentsTotal += post.comments;
+          }
+        });
+
+        setRing("ring-posts", "val-posts", Math.min(7, shownPosts.length), 7);
+        setRing("ring-stories", "val-stories", Math.min(14, shownStories.length), 14);
+        setRing("ring-comments", "val-comments", Math.min(10, commentsTotal), 10);
+
+        const elViews = document.getElementById("stat-views");
+        const elLikes = document.getElementById("stat-likes");
+        const elPosts = document.getElementById("stat-posts");
+        const elStories = document.getElementById("stat-stories");
+
+        if (elViews) elViews.textContent = viewsTotal.toLocaleString();
+        if (elLikes) elLikes.textContent = likesTotal.toLocaleString();
+        if (elPosts) elPosts.textContent = String(shownPosts.length);
+        if (elStories) elStories.textContent = String(shownStories.length);
+
+        const latestText = document.getElementById("latest-text");
+        const latestViews = document.getElementById("latest-views");
+        const postsList = document.getElementById("posts-list");
+
+        if (shownPosts.length > 0) {
+          const latest = shownPosts[0];
+          const body = String(latest.text || latest.body || latest.caption || "Chapisho").trim();
+          const views = Number(latest.views || 0) || 0;
+
+          if (latestText) latestText.textContent = body;
+          if (latestViews) latestViews.textContent = views + " views";
+
+          if (postsList) {
+            postsList.innerHTML = shownPosts.slice(0, 10).map(function (item) {
+              const author = escapeHtml(item.author || userName || "Mtumiaji");
+              const content = escapeHtml(item.text || item.body || item.caption || "Chapisho");
+              const pViews = Number(item.views || 0) || 0;
+              return (
+                '<div class="dash-post-item">' +
+                "<strong>" + author + " • " + pViews + " views</strong>" +
+                "<p>" + content + "</p>" +
+                "</div>"
+              );
+            }).join("");
+          }
+        } else {
+          if (latestText) latestText.textContent = "Bado hujaweka chapisho lolote.";
+          if (latestViews) latestViews.textContent = "0 views";
+          if (postsList) postsList.innerHTML = '<p class="dash-muted">Hakuna machapisho bado.</p>';
+        }
+      }
+
+      document.getElementById("btn-back").addEventListener("click", function () {
+        if (window.history.length > 1 && document.referrer) {
+          window.history.back();
+        } else {
+          window.location.href = "index.html";
+        }
+      });
+
+      document.getElementById("btn-refresh").addEventListener("click", loadDashboard);
+
+      document.querySelectorAll(".dash-tab").forEach(function (tabBtn) {
+        tabBtn.addEventListener("click", function () {
+          const tab = tabBtn.getAttribute("data-tab");
+          document.querySelectorAll(".dash-tab").forEach(function (b) {
+            b.classList.toggle("active", b === tabBtn);
+          });
+          document.getElementById("panel-overview").hidden = tab !== "overview";
+          document.getElementById("panel-posts").hidden = tab !== "posts";
+          document.getElementById("panel-monetise").hidden = tab !== "monetise";
+        });
+      });
+
+      loadDashboard();
+    })();
+  </script>
+</body>
+</html>

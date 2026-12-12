@@ -1,0 +1,230 @@
+/* ===== SHAIMA CREATOR DASHBOARD (NDANI YA APP) ===== */
+.shaima-dash-shell {
+  padding: 14px 16px 96px;
+  max-width: 100%;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+.shaima-dash-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.shaima-dash-top h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.shaima-dash-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shaima-dash-round-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.shaima-dash-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--electric-blue), var(--neon-lime));
+  color: #090a0d;
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.shaima-dash-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.shaima-dash-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.shaima-dash-tab {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.shaima-dash-tab.active {
+  background: var(--electric-blue);
+  border-color: var(--electric-blue);
+  color: #ffffff;
+}
+
+.shaima-dash-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shaima-dash-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.shaima-dash-card h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.shaima-dash-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.shaima-dash-card-head h3 {
+  margin: 0;
+}
+
+.shaima-dash-card-head span {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.shaima-dash-rings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+}
+
+.shaima-dash-ring-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.shaima-dash-ring {
+  --p: 0%;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--neon-lime) var(--p), rgba(148, 163, 184, 0.2) var(--p) 100%);
+}
+
+.shaima-dash-ring-inner {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.shaima-dash-ring-item small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.shaima-dash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.shaima-dash-stat {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shaima-dash-stat span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.shaima-dash-stat strong {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.shaima-dash-latest-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.shaima-dash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shaima-dash-post-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.shaima-dash-post-item strong {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.shaima-dash-post-item p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.shaima-dash-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
