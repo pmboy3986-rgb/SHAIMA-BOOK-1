@@ -176,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.documentElement.style.overflowX = 'hidden';
   document.body.style.overflowX = 'hidden';
   document.body.style.maxWidth = '100vw';
+  document.body.classList.add('shaima-owner-mode');
 
   const navItems = document.querySelectorAll('.nav-item[data-target]');
   const pages = document.querySelectorAll('.page');
@@ -957,6 +958,8 @@ document.addEventListener('DOMContentLoaded', () => {
     profilePage.querySelectorAll('.fb-pro-tab[data-fb-tab]').forEach(btn => {
       btn.addEventListener('click', () => renderFbStyleProfile(btn.dataset.fbTab || 'all'));
     });
+
+    injectFollowBarIntoOwnProfile();
   }
 
   // =========================================================================
@@ -1194,34 +1197,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let generatedOTP = '';
   let loginFailCount = Number(localStorage.getItem('shaima_login_fails') || 0);
   let lockoutUntil = Number(localStorage.getItem('shaima_lockout_until') || 0);
-
-  function ensureAuthInputsExist() {
-    if (!signupForm) return;
-    const oldContact = document.getElementById('signup-contact');
-    if (oldContact && !document.getElementById('signup-phone')) {
-      oldContact.id = 'signup-phone';
-      oldContact.type = 'tel';
-      oldContact.placeholder = 'Namba ya Simu (LAZIMA - mf. 0712345678)';
-    }
-    if (!document.getElementById('signup-otp-box')) {
-      const otpBox = document.createElement('div');
-      otpBox.id = 'signup-otp-box';
-      otpBox.className = 'input-card';
-      otpBox.hidden = true;
-      otpBox.style.border = '1px solid #d4ff00';
-      otpBox.innerHTML = `
-        <label for="signup-otp-input">🔐 Uthibitishaji wa Namba ya Simu (OTP)</label>
-        <p id="otp-hint-text" style="font-size:12px;margin:4px 0 8px;opacity:0.9;"></p>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="signup-otp-input" maxlength="6" inputmode="numeric" placeholder="Kodi ya tarakimu 6" style="flex:1;text-align:center;letter-spacing:3px;font-weight:700;">
-          <button type="button" id="btn-verify-otp" class="btn-post">Thibitisha</button>
-        </div>
-      `;
-      const submitBtn = signupForm.querySelector('button[type="submit"]');
-      signupForm.insertBefore(otpBox, submitBtn);
-    }
-  }
-  ensureAuthInputsExist();
 
   function showAuthError(el, msg) {
     if (!el) return;
@@ -1615,10 +1590,18 @@ document.addEventListener('DOMContentLoaded', () => {
   applyShaimaLanguage(currentLang);
 
   // =========================================================================
-  // 8. REELS PAGE
+  // 8. REELS PAGE (#page-discover + #btn-discover-upload)
   // =========================================================================
   let activeReelMode = 'for-you';
   let followedUserIds = new Set();
+
+  function triggerReelUpload() {
+    mediaTargetMode = 'post';
+    openSheet(sheetCreatePost);
+    reelInput?.click();
+  }
+
+  document.getElementById('btn-discover-upload')?.addEventListener('click', triggerReelUpload);
 
   function renderDiscoverReelsPage() {
     const discoverPage = document.getElementById('page-discover');
@@ -1678,11 +1661,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('reel-open-menu-btn')?.addEventListener('click', () => openSheet(sheetSettings));
     document.getElementById('reel-open-search-btn')?.addEventListener('click', () => switchPage('page-search'));
-    document.getElementById('reel-add-btn')?.addEventListener('click', () => {
-      mediaTargetMode = 'post';
-      openSheet(sheetCreatePost);
-      reelInput?.click();
-    });
+    document.getElementById('reel-add-btn')?.addEventListener('click', triggerReelUpload);
     document.getElementById('reel-tab-following')?.addEventListener('click', () => {
       activeReelMode = 'following';
       renderDiscoverReelsPage();
@@ -1920,7 +1899,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 11. MEDIA, FILTERS & KAMERA
+  // 11. MEDIA, FILTERS, KAMERA & SHAIMA STUDIO (#shaima-fs-post)
   // =========================================================================
   const btnPickPhoto = document.getElementById('btn-pick-photo');
   const btnPickReel = document.getElementById('btn-pick-reel');
@@ -1943,11 +1922,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const FILTER_PRESETS = [
     { label: 'Normal', css: 'none' },
-    { label: 'Vivid', css: 'saturate(1.45) contrast(1.12)' },
-    { label: 'Warm', css: 'sepia(0.28) saturate(1.25)' },
-    { label: 'Cool', css: 'hue-rotate(15deg) saturate(1.15)' },
-    { label: 'B&W', css: 'grayscale(1) contrast(1.15)' },
-    { label: 'Drama', css: 'contrast(1.32) brightness(0.95)' }
+    { label: '⚡ Neon Pulse', css: 'saturate(2.2) contrast(1.25) hue-rotate(-12deg) brightness(1.05)' },
+    { label: '🌆 Cyberpunk', css: 'contrast(1.35) saturate(1.9) hue-rotate(285deg) brightness(0.95)' },
+    { label: '🔮 Hologram', css: 'hue-rotate(160deg) saturate(1.8) brightness(1.15) contrast(1.1)' },
+    { label: '🟢 Matrix', css: 'grayscale(1) sepia(1) hue-rotate(60deg) saturate(3) contrast(1.2)' },
+    { label: '🥇 Gold Luxe', css: 'sepia(0.6) saturate(1.8) contrast(1.15) brightness(1.08)' },
+    { label: '🪞 Chrome 2090', css: 'grayscale(0.7) contrast(1.4) brightness(1.1) saturate(1.3)' },
+    { label: '🌴 Vapor', css: 'hue-rotate(300deg) saturate(2) contrast(1.1) brightness(1.1)' },
+    { label: '🧊 Ice Cold', css: 'hue-rotate(180deg) saturate(1.4) brightness(1.1) contrast(1.15)' },
+    { label: '☀️ Solar Flare', css: 'sepia(0.5) saturate(2.6) hue-rotate(-20deg) contrast(1.2)' },
+    { label: '🖤 Noir 3000', css: 'grayscale(1) contrast(1.6) brightness(0.9)' },
+    { label: '👾 Glitch Pop', css: 'saturate(2.5) contrast(1.5) hue-rotate(90deg)' }
   ];
 
   let mediaTargetMode = 'post';
@@ -1957,6 +1942,33 @@ document.addEventListener('DOMContentLoaded', () => {
   let storyImageData = '';
   let storyVideoData = '';
   let storyMediaFilter = 'none';
+  let selectedPostSong = null;
+
+  function updateSelectedSongBadge() {
+    let badge = document.getElementById('selected-post-song');
+    const composerBox = document.querySelector('.composer-actions')?.parentElement;
+    if (!badge && composerBox) {
+      badge = document.createElement('div');
+      badge.id = 'selected-post-song';
+      badge.style.cssText = 'display:none;margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(212,255,0,0.12);border:1px solid rgba(212,255,0,0.35);font-size:12px;font-weight:700;color:#d4ff00;align-items:center;justify-content:space-between;gap:8px;';
+      composerBox.appendChild(badge);
+    }
+    if (!badge) return;
+    if (!selectedPostSong) {
+      badge.style.display = 'none';
+      badge.innerHTML = '';
+      return;
+    }
+    badge.style.display = 'flex';
+    badge.innerHTML = `
+      <span>🎵 ${escapeHTML(selectedPostSong.artist)} — ${escapeHTML(selectedPostSong.title)}</span>
+      <button type="button" id="btn-clear-post-song" style="background:none;border:none;color:#fff;cursor:pointer;font-weight:700;">✕</button>
+    `;
+    document.getElementById('btn-clear-post-song')?.addEventListener('click', () => {
+      selectedPostSong = null;
+      updateSelectedSongBadge();
+    });
+  }
 
   function renderFilterChipsForContainer(containerId, targetType) {
     const box = document.getElementById(containerId);
@@ -1968,6 +1980,408 @@ document.addEventListener('DOMContentLoaded', () => {
       </button>
     `).join('');
   }
+
+  // SHAIMA FULLSCREEN PHOTO POST + PRO EDIT + MUSIC (#shaima-fs-post)
+  (() => {
+    const fsScreen = document.getElementById('shaima-fs-post');
+    const fsCanvas = document.getElementById('shaima-fs-canvas');
+    const fsCtx = fsCanvas?.getContext('2d');
+    const overlaysWrap = document.getElementById('shaima-fs-overlays');
+    if (!fsScreen || !fsCanvas || !fsCtx) return;
+
+    const STUDIO_PRESETS = {
+      normal:   { bright: 100, contrast: 100, saturate: 100, warmth: 0,  vignette: 0,  blur: 0, hue: 0 },
+      vivid:    { bright: 106, contrast: 125, saturate: 150, warmth: 5,  vignette: 10, blur: 0, hue: 0 },
+      golden:   { bright: 108, contrast: 112, saturate: 135, warmth: 35, vignette: 20, blur: 0, hue: -8 },
+      warm:     { bright: 104, contrast: 108, saturate: 122, warmth: 42, vignette: 12, blur: 0, hue: 0 },
+      cool:     { bright: 103, contrast: 112, saturate: 95,  warmth: 0,  vignette: 15, blur: 0, hue: 185 },
+      bw:       { bright: 102, contrast: 128, saturate: 0,   warmth: 0,  vignette: 25, blur: 0, hue: 0 },
+      vintage:  { bright: 96,  contrast: 105, saturate: 72,  warmth: 55, vignette: 35, blur: 0.3, hue: 0 },
+      dramatic: { bright: 92,  contrast: 152, saturate: 115, warmth: 10, vignette: 45, blur: 0, hue: 0 },
+      cyber:    { bright: 105, contrast: 135, saturate: 165, warmth: 0,  vignette: 30, blur: 0, hue: 260 }
+    };
+
+    let studioImg = new Image();
+    let studioTextStyle = 'classic';
+    let studioUploadedAudioUrl = '';
+    let studioUploadedAudioName = '';
+
+    let state = {
+      bright: 100,
+      contrast: 100,
+      saturate: 100,
+      warmth: 0,
+      vignette: 0,
+      blur: 0,
+      hue: 0,
+      zoom: 1,
+      rotate: 0,
+      flipX: false,
+      ratio: 'orig'
+    };
+
+    const els = {
+      bright: document.getElementById('fs-adj-bright'),
+      contrast: document.getElementById('fs-adj-contrast'),
+      saturate: document.getElementById('fs-adj-saturate'),
+      warmth: document.getElementById('fs-adj-warmth'),
+      vignette: document.getElementById('fs-adj-vignette'),
+      blur: document.getElementById('fs-adj-blur'),
+      zoom: document.getElementById('shaima-fs-crop-range')
+    };
+
+    function updateLabels() {
+      const b1 = document.getElementById('lbl-fs-bright');
+      const b2 = document.getElementById('lbl-fs-contrast');
+      const b3 = document.getElementById('lbl-fs-saturate');
+      const b4 = document.getElementById('lbl-fs-warmth');
+      const b5 = document.getElementById('lbl-fs-vignette');
+      const b6 = document.getElementById('lbl-fs-blur');
+      if (b1) b1.textContent = `${state.bright}%`;
+      if (b2) b2.textContent = `${state.contrast}%`;
+      if (b3) b3.textContent = `${state.saturate}%`;
+      if (b4) b4.textContent = `${state.warmth}%`;
+      if (b5) b5.textContent = `${state.vignette}%`;
+      if (b6) b6.textContent = `${state.blur}px`;
+    }
+
+    function computeTargetSize(srcW, srcH) {
+      const swap = (state.rotate % 180) !== 0;
+      let w = swap ? srcH : srcW;
+      let h = swap ? srcW : srcH;
+
+      if (state.ratio === '1:1') {
+        const side = Math.min(w, h);
+        w = side; h = side;
+      } else if (state.ratio === '4:5') {
+        if (w / h > 0.8) w = Math.round(h * 0.8);
+        else h = Math.round(w / 0.8);
+      } else if (state.ratio === '16:9') {
+        if (w / h > 16 / 9) w = Math.round(h * (16 / 9));
+        else h = Math.round(w / (16 / 9));
+      }
+
+      const maxEdge = 1080;
+      const scale = Math.min(1, maxEdge / Math.max(w, h));
+      return { width: Math.round(w * scale), height: Math.round(h * scale) };
+    }
+
+    function renderStudioCanvas(includeOverlays = false) {
+      if (!studioImg.complete || !studioImg.naturalWidth) return;
+      updateLabels();
+
+      const { width, height } = computeTargetSize(studioImg.naturalWidth, studioImg.naturalHeight);
+      fsCanvas.width = width;
+      fsCanvas.height = height;
+
+      fsCtx.save();
+      fsCtx.clearRect(0, 0, width, height);
+      fsCtx.translate(width / 2, height / 2);
+      fsCtx.rotate((state.rotate * Math.PI) / 180);
+      fsCtx.scale((state.flipX ? -1 : 1) * state.zoom, state.zoom);
+
+      fsCtx.filter = [
+        `brightness(${state.bright}%)`,
+        `contrast(${state.contrast}%)`,
+        `saturate(${state.saturate}%)`,
+        `sepia(${state.warmth}%)`,
+        `hue-rotate(${state.hue}deg)`,
+        `blur(${state.blur}px)`
+      ].join(' ');
+
+      const swap = (state.rotate % 180) !== 0;
+      const drawW = swap ? height : width;
+      const drawH = swap ? width : height;
+      const imgRatio = studioImg.naturalWidth / studioImg.naturalHeight;
+      const boxRatio = drawW / drawH;
+
+      let renderW = drawW;
+      let renderH = drawH;
+      if (imgRatio > boxRatio) {
+        renderW = drawH * imgRatio;
+      } else {
+        renderH = drawW / imgRatio;
+      }
+
+      fsCtx.drawImage(studioImg, -renderW / 2, -renderH / 2, renderW, renderH);
+      fsCtx.restore();
+
+      if (state.vignette > 0) {
+        const grad = fsCtx.createRadialGradient(
+          width / 2, height / 2, width * 0.25,
+          width / 2, height / 2, Math.max(width, height) * 0.72
+        );
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, `rgba(0,0,0,${(state.vignette / 100) * 0.88})`);
+        fsCtx.fillStyle = grad;
+        fsCtx.fillRect(0, 0, width, height);
+      }
+
+      if (includeOverlays && overlaysWrap) {
+        const canvasRect = fsCanvas.getBoundingClientRect();
+        if (canvasRect.width > 0 && canvasRect.height > 0) {
+          const scaleX = width / canvasRect.width;
+          const scaleY = height / canvasRect.height;
+
+          overlaysWrap.querySelectorAll('.fs-draggable-item').forEach((item) => {
+            const itemRect = item.getBoundingClientRect();
+            const cx = (itemRect.left - canvasRect.left + itemRect.width / 2) * scaleX;
+            const cy = (itemRect.top - canvasRect.top + itemRect.height / 2) * scaleY;
+            const isSticker = item.classList.contains('is-sticker');
+            const fontSize = Math.round((isSticker ? 38 : 22) * scaleX);
+
+            fsCtx.save();
+            fsCtx.font = `800 ${fontSize}px sans-serif`;
+            fsCtx.textAlign = 'center';
+            fsCtx.textBaseline = 'middle';
+            fsCtx.shadowColor = 'rgba(0,0,0,0.85)';
+            fsCtx.shadowBlur = 8;
+            fsCtx.fillStyle = item.style.color || '#ffffff';
+            fsCtx.fillText(item.textContent, cx, cy);
+            fsCtx.restore();
+          });
+        }
+      }
+    }
+
+    function makeDraggable(el) {
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0, dragging = false;
+
+      el.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = el.offsetLeft;
+        origTop = el.offsetTop;
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        el.style.left = `${origLeft + (e.clientX - startX)}px`;
+        el.style.top = `${origTop + (e.clientY - startY)}px`;
+      });
+
+      el.addEventListener('pointerup', () => { dragging = false; });
+      el.addEventListener('dblclick', () => el.remove());
+    }
+
+    function addOverlayItem(content, type, color = '#ffffff') {
+      if (!overlaysWrap || !content) return;
+      const el = document.createElement('div');
+      el.className = `fs-draggable-item is-${type}`;
+      el.textContent = content;
+      el.style.position = 'absolute';
+      el.style.left = '24px';
+      el.style.top = '28px';
+      el.style.cursor = 'grab';
+      el.style.userSelect = 'none';
+      el.style.fontWeight = '800';
+      el.style.fontSize = type === 'sticker' ? '36px' : '20px';
+      el.style.textShadow = '0 2px 8px rgba(0,0,0,0.85)';
+
+      if (type === 'text') {
+        el.style.color = color;
+        if (studioTextStyle === 'badge') {
+          el.style.background = '#d4ff00';
+          el.style.color = '#090a0d';
+          el.style.padding = '4px 10px';
+          el.style.borderRadius = '999px';
+          el.style.textShadow = 'none';
+        } else if (studioTextStyle === 'neon') {
+          el.style.textShadow = '0 0 10px #00f0ff, 0 0 18px #00f0ff';
+        } else if (studioTextStyle === 'italic') {
+          el.style.fontStyle = 'italic';
+          el.style.fontFamily = 'Georgia, serif';
+        } else if (studioTextStyle === 'outline') {
+          el.style.webkitTextStroke = '1px #fff';
+          el.style.color = 'transparent';
+        }
+      }
+
+      overlaysWrap.appendChild(el);
+      makeDraggable(el);
+    }
+
+    function applyPreset(presetKey) {
+      const p = STUDIO_PRESETS[presetKey] || STUDIO_PRESETS.normal;
+      Object.assign(state, p);
+      if (els.bright) els.bright.value = p.bright;
+      if (els.contrast) els.contrast.value = p.contrast;
+      if (els.saturate) els.saturate.value = p.saturate;
+      if (els.warmth) els.warmth.value = p.warmth;
+      if (els.vignette) els.vignette.value = p.vignette;
+      if (els.blur) els.blur.value = p.blur;
+
+      document.querySelectorAll('.fs-filter-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.preset === presetKey);
+      });
+      renderStudioCanvas(false);
+    }
+
+    function resetStudio() {
+      state.zoom = 1;
+      state.rotate = 0;
+      state.flipX = false;
+      state.ratio = 'orig';
+      studioUploadedAudioUrl = '';
+      studioUploadedAudioName = '';
+      if (els.zoom) els.zoom.value = 1;
+      if (overlaysWrap) overlaysWrap.innerHTML = '';
+      const cap = document.getElementById('shaima-fs-caption');
+      if (cap) cap.value = '';
+      const sel = document.getElementById('shaima-fs-music-select');
+      if (sel) sel.value = '';
+      const lbl = document.getElementById('shaima-fs-music-label');
+      if (lbl) lbl.textContent = 'Chagua Wimbo (Wasanii)';
+      document.querySelectorAll('.fs-ratio-btn').forEach((b) => b.classList.toggle('active', b.dataset.ratio === 'orig'));
+      applyPreset('normal');
+    }
+
+    document.querySelectorAll('[data-fs-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.fsTool;
+        document.querySelectorAll('.shaima-fs-panel').forEach((p) => {
+          p.hidden = p.id !== `shaima-fs-tool-${target}` ? true : !p.hidden;
+        });
+        document.querySelectorAll('[data-fs-tool]').forEach((b) => b.classList.remove('active'));
+        const activePanel = document.getElementById(`shaima-fs-tool-${target}`);
+        if (activePanel && !activePanel.hidden) btn.classList.add('active');
+      });
+    });
+
+    Object.entries(els).forEach(([key, input]) => {
+      input?.addEventListener('input', () => {
+        state[key] = parseFloat(input.value);
+        renderStudioCanvas(false);
+      });
+    });
+
+    document.querySelectorAll('.fs-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    document.getElementById('fs-btn-rotate')?.addEventListener('click', () => {
+      state.rotate = (state.rotate + 90) % 360;
+      renderStudioCanvas(false);
+    });
+
+    document.getElementById('fs-btn-flip')?.addEventListener('click', () => {
+      state.flipX = !state.flipX;
+      renderStudioCanvas(false);
+    });
+
+    document.querySelectorAll('.fs-ratio-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.ratio = btn.dataset.ratio;
+        document.querySelectorAll('.fs-ratio-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderStudioCanvas(false);
+      });
+    });
+
+    document.querySelectorAll('.fs-tstyle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        studioTextStyle = btn.dataset.tstyle || 'classic';
+        document.querySelectorAll('.fs-tstyle-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.getElementById('fs-add-text-btn')?.addEventListener('click', () => {
+      const txtInput = document.getElementById('fs-text-input');
+      const colorInput = document.getElementById('fs-text-color');
+      const val = (txtInput?.value || '').trim();
+      if (!val) return;
+      addOverlayItem(val, 'text', colorInput?.value || '#ffffff');
+      txtInput.value = '';
+    });
+
+    document.querySelectorAll('.fs-sticker-btn').forEach((btn) => {
+      btn.addEventListener('click', () => addOverlayItem(btn.textContent.trim(), 'sticker'));
+    });
+
+    document.getElementById('fs-clear-overlays')?.addEventListener('click', () => {
+      if (overlaysWrap) overlaysWrap.innerHTML = '';
+    });
+
+    document.getElementById('shaima-fs-reset-all')?.addEventListener('click', resetStudio);
+
+    document.getElementById('shaima-fs-close')?.addEventListener('click', () => {
+      fsScreen.hidden = true;
+    });
+
+    document.getElementById('shaima-fs-music-btn')?.addEventListener('click', () => {
+      window.openShaimaMusicModal?.('studio-photo');
+    });
+
+    document.getElementById('shaima-fs-music-select')?.addEventListener('change', (e) => {
+      const val = e.target.value;
+      const lbl = document.getElementById('shaima-fs-music-label');
+      if (lbl) lbl.textContent = val || 'Chagua Wimbo (Wasanii)';
+    });
+
+    document.getElementById('shaima-fs-audio-file')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      if (f.size > 12 * 1024 * 1024) {
+        alert('Faili la audio ni kubwa sana. Chagua chini ya 12MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        studioUploadedAudioUrl = ev.target.result || '';
+        studioUploadedAudioName = f.name.replace(/\.[^/.]+$/, '');
+        const lbl = document.getElementById('shaima-fs-music-label');
+        if (lbl) lbl.textContent = studioUploadedAudioName;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById('shaima-fs-publish')?.addEventListener('click', () => {
+      renderStudioCanvas(true);
+      const exportedImg = fsCanvas.toDataURL('image/jpeg', 0.85);
+      const caption = (document.getElementById('shaima-fs-caption')?.value || '').trim();
+      const selMusic = (document.getElementById('shaima-fs-music-select')?.value || '').trim();
+      const musicTitle = studioUploadedAudioName || selMusic || '';
+      const audioSrc = studioUploadedAudioUrl || '';
+
+      createAndSavePost(caption, exportedImg, '', 'none', (ok) => {
+        if (ok && (musicTitle || audioSrc) && savedPosts.length) {
+          savedPosts[0].photoTrack = {
+            title: musicTitle || 'Wimbo wa Picha',
+            audioDataUrl: audioSrc
+          };
+          savePostsToStorage();
+          renderAllFeedPosts();
+        }
+        fsScreen.hidden = true;
+      });
+    });
+
+    window.setStudioSelectedTrack = function (trackTitle, audioDataUrl = '') {
+      const lbl = document.getElementById('shaima-fs-music-label');
+      if (lbl) lbl.textContent = trackTitle || 'Chagua Wimbo (Wasanii)';
+      if (audioDataUrl) {
+        studioUploadedAudioUrl = audioDataUrl;
+        studioUploadedAudioName = trackTitle || 'Artist Track';
+      }
+    };
+
+    window.openShaimaProStudio = function (imageDataUrl) {
+      if (!imageDataUrl) return;
+      studioImg = new Image();
+      studioImg.onload = () => {
+        resetStudio();
+        fsScreen.hidden = false;
+      };
+      studioImg.src = imageDataUrl;
+    };
+
+    window.exportShaimaStudioImage = function () {
+      renderStudioCanvas(true);
+      return fsCanvas.toDataURL('image/jpeg', 0.85);
+    };
+  })();
 
   function ensureMediaFilterBars() {
     [
@@ -2263,6 +2677,13 @@ document.addEventListener('DOMContentLoaded', () => {
     openCameraModal(mediaTargetMode, false);
   });
 
+  const camBar = document.getElementById('cam-filters-bar');
+  if (camBar) {
+    camBar.innerHTML = FILTER_PRESETS.map((f, i) => `
+      <button type="button" class="shaima-reels-subtab ${i === 0 ? 'active' : ''}" data-cam-filter="${escapeHTML(f.css)}" style="white-space:nowrap;padding:6px 11px;font-size:12px;">${escapeHTML(f.label)}</button>
+    `).join('');
+  }
+
   document.querySelectorAll('#cam-filters-bar [data-cam-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#cam-filters-bar [data-cam-filter]').forEach(b => b.classList.remove('active'));
@@ -2441,14 +2862,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const finalizeStory = (bakedImg) => {
+      const now = Date.now();
       const newStory = {
-        id: `story_${Date.now()}`,
+        id: `story_${now}`,
         ownerId: savedProfile.id,
         author: savedProfile.name,
         text: textVal,
         image: bakedImg,
         video: storyVideoData,
-        time: 'Sasa hivi'
+        time: 'Now',
+        createdAt: now,
+        expiresAt: now + 24 * 60 * 60 * 1000
       };
       savedStories.unshift(newStory);
       saveStoriesToStorage();
@@ -2464,7 +2888,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 13. POSTS
+  // 13. POSTS (PAMOJA NA WIMBO KWENYE PICHA AU POST YA KAWAIDA)
   // =========================================================================
   const postInput = document.getElementById('post-text-input');
   const feedList = document.getElementById('feed-list');
@@ -2549,11 +2973,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const cachedPoster = postObj.video ? (videoPosterCache.get(postObj.video) || '') : '';
 
     const textHTML = postObj.text ? `<p class="post-body" style="word-break:break-word;overflow-wrap:anywhere;">${escapeHTML(postObj.text)}</p>` : '';
+
+    const trackData = postObj.photoTrack || postObj.songTrack || null;
+    const trackHTML = trackData ? `
+      <div class="shaima-photo-music-tag" style="margin-top:8px;padding:9px 12px;border-radius:12px;background:rgba(212,255,0,0.1);border:1px solid rgba(212,255,0,0.35);">
+        <div style="font-size:12.5px;font-weight:700;color:#d4ff00;">🎵 ${escapeHTML(trackData.title || 'Artist Track')}</div>
+        ${trackData.audioDataUrl ? `<audio controls preload="metadata" src="${trackData.audioDataUrl}" style="width:100%;height:34px;margin-top:6px;"></audio>` : ''}
+      </div>
+    ` : '';
+
     const imageHTML = postObj.image ? `
       <div class="post-image-wrap" style="max-width:100%;overflow:hidden;">
         <img src="${postObj.image}" alt="Picha" class="post-uploaded-img" data-full-src="${postObj.image}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:10px;display:block;cursor:pointer;">
+        ${trackHTML}
         ${isOwnPost ? `<button type="button" class="btn-delete-post-photo">🗑️ Futa Picha</button>` : ''}
-      </div>` : '';
+      </div>` : trackHTML;
 
     const videoHTML = postObj.video ? `
       <div class="post-image-wrap" style="position:relative;max-width:100%;overflow:hidden;border-radius:14px;margin-top:10px;background:#0d1017;">
@@ -2634,25 +3068,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function createAndSavePost(rawText, rawImage = '', rawVideo = '', filterCss = 'none', onDone = null) {
     const cleanText = (rawText || '').trim();
-    if (!cleanText && !rawImage && !rawVideo) {
+    if (!cleanText && !rawImage && !rawVideo && !selectedPostSong) {
       if (onDone) onDone(false);
       return false;
     }
 
     const saveFinal = (finalImg) => {
+      const now = Date.now();
       const newPost = {
-        id: `post_${Date.now()}`,
+        id: `post_${now}`,
         ownerId: savedProfile.id,
         author: savedProfile.name,
         text: cleanText,
         image: finalImg,
         video: rawVideo,
-        time: 'Sasa hivi',
+        time: 'Now',
+        createdAt: now,
         likes: 0,
         views: 0,
         liked: false,
         comments: []
       };
+
+      if (selectedPostSong) {
+        newPost.songTrack = {
+          title: `${selectedPostSong.artist} — ${selectedPostSong.title}`,
+          audioDataUrl: selectedPostSong.audioUrl || ''
+        };
+        selectedPostSong = null;
+        updateSelectedSongBadge();
+      }
 
       savedPosts.unshift(newPost);
       savePostsToStorage();
@@ -2669,8 +3114,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-publish-post')?.addEventListener('click', () => {
     const text = postInput ? postInput.value : '';
-    if (!text.trim() && !selectedImageData && !selectedVideoData) {
-      alert('Andika ujumbe au chagua picha/video kwanza kisha bonyeza Post Now!');
+    if (!text.trim() && !selectedImageData && !selectedVideoData && !selectedPostSong) {
+      alert('Andika ujumbe au chagua picha/video/wimbo kwanza kisha bonyeza Post Now!');
       postInput?.focus();
       return;
     }
@@ -2712,11 +3157,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('menu-act-story')?.addEventListener('click', openCreateStorySheet);
-  document.getElementById('menu-act-reel')?.addEventListener('click', () => {
-    mediaTargetMode = 'post';
-    openSheet(sheetCreatePost);
-    reelInput?.click();
-  });
+  document.getElementById('menu-act-reel')?.addEventListener('click', triggerReelUpload);
   document.getElementById('menu-act-live')?.addEventListener('click', () => {
     closeAllSheets();
     openCameraModal('post', true);
@@ -2735,8 +3176,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('modal-publish-btn')?.addEventListener('click', () => {
     const text = modalPostTextarea ? modalPostTextarea.value : '';
-    if (!text.trim() && !selectedImageData && !selectedVideoData) {
-      alert('Andika ujumbe au chagua picha/video kwanza!');
+    if (!text.trim() && !selectedImageData && !selectedVideoData && !selectedPostSong) {
+      alert('Andika ujumbe au chagua picha/video/wimbo kwanza!');
       return;
     }
     createAndSavePost(text, selectedImageData, selectedVideoData, selectedMediaFilter, (ok) => {
@@ -3045,6 +3486,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const postObj = savedPosts.find(item => item.id === card?.dataset.postId);
       if (postObj) {
         postObj.image = '';
+        delete postObj.photoTrack;
         savePostsToStorage();
       }
       card?.querySelector('.post-image-wrap')?.remove();
@@ -3113,7 +3555,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const clickedPostCard = e.target.closest('.vibe-post[data-post-id]');
     if (
       clickedPostCard &&
-      !e.target.closest('button, a, input, textarea, form, video, .comments-panel')
+      !e.target.closest('button, a, input, textarea, form, video, audio, .comments-panel')
     ) {
       const postObj = savedPosts.find(p => p.id === clickedPostCard.dataset.postId);
       if (postObj) {
@@ -3149,6 +3591,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     input.value = '';
   });
+
   // =========================================================================
   // 15B. FOLLOW SYSTEM, FOLLOWERS/FOLLOWING LIST & VIEWING ANY USER PROFILE
   // =========================================================================
@@ -3165,12 +3608,6 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       localStorage.setItem(FOLLOWS_KEY, JSON.stringify(socialFollowsMap));
     } catch (e) {}
-  }
-
-  function getUserKey(userLike) {
-    if (!userLike) return '';
-    if (typeof userLike === 'string') return userLike.trim();
-    return String(userLike.id || userLike.handle || userLike.name || '').trim();
   }
 
   function ensureUserFollowNode(key) {
@@ -3259,16 +3696,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getFollowingIds(targetId) {
     const node = ensureUserFollowNode(targetId);
-    const set = new Set(node.following);
-    Object.entries(socialFollowsMap).forEach(([actorId, data]) => {
-      if (actorId === targetId && data && Array.isArray(data.followers)) {
-        // nothing extra
-      }
-      if (data && Array.isArray(data.followers) && data.followers.includes(targetId)) {
-        // actor follows targetId, not targetId following actorId
-      }
-    });
-    return Array.from(set);
+    return Array.from(new Set(node.following));
   }
 
   function isFollowingUser(targetId) {
@@ -3671,13 +4099,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  const _origRenderFbStyleProfile = renderFbStyleProfile;
-  renderFbStyleProfile = function (tabMode = activeFbProfileTab) {
-    _origRenderFbStyleProfile(tabMode);
-    injectFollowBarIntoOwnProfile();
-  };
-
-  // Bofya jina la mwandishi kwenye chapisho kufungua profile yake
   document.addEventListener('click', (e) => {
     const authorStrong = e.target.closest('.vibe-post .author-info strong');
     if (authorStrong) {
@@ -3691,13 +4112,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  if (savedProfile?.id) {
-    injectFollowBarIntoOwnProfile();
-  }
   // =========================================================================
   // 12D. KIPIMA MUDA KINACHOONEKANA NA KUHESABU (24H LIVE COUNTDOWN)
   // =========================================================================
-  (function () {
+  (() => {
     const DAY_MS = 24 * 60 * 60 * 1000;
     let countdownTimer = null;
 
@@ -3742,9 +4160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const base = typeof storyObj.createdAt === 'number' ? storyObj.createdAt : now;
         storyObj.createdAt = base;
         storyObj.expiresAt = base + DAY_MS;
-        if (typeof saveStoriesToStorage === 'function') {
-          saveStoriesToStorage();
-        }
+        saveStoriesToStorage();
       }
       return storyObj;
     }
@@ -3769,12 +4185,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (left <= 0) {
           stopLiveCountdown();
-          if (Array.isArray(savedStories)) {
-            savedStories = savedStories.filter((s) => s.id !== storyObj.id);
-            if (typeof saveStoriesToStorage === 'function') saveStoriesToStorage();
-            if (typeof renderUserStories === 'function') renderUserStories();
-          }
-          document.getElementById('btn-close-story-viewer')?.click();
+          savedStories = savedStories.filter((s) => s.id !== storyObj.id);
+          saveStoriesToStorage();
+          renderUserStories();
+          closeStoryViewer();
         }
       };
 
@@ -3782,18 +4196,13 @@ document.addEventListener('DOMContentLoaded', () => {
       countdownTimer = setInterval(tick, 1000);
     }
 
-    // Anza kuhesabu sekunde 1 baada ya kufungua story yoyote
     document.addEventListener('click', (e) => {
       if (e.target.closest('.user-story-item')) {
         setTimeout(() => {
           const current =
-            (typeof activeViewingStoryId !== 'undefined' &&
-              Array.isArray(savedStories) &&
-              savedStories.find((s) => s.id === activeViewingStoryId)) ||
-            (typeof activeStoryQueue !== 'undefined' &&
-              Array.isArray(activeStoryQueue) &&
-              activeStoryQueue[typeof activeStoryIndex === 'number' ? activeStoryIndex : 0]) ||
-            (Array.isArray(savedStories) && savedStories[0]) ||
+            savedStories.find((s) => s.id === activeViewingStoryId) ||
+            activeStoryQueue[activeStoryIndex] ||
+            savedStories[0] ||
             null;
 
           if (current) startLiveCountdownForStory(current);
@@ -3805,10 +4214,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   })();
+
   // =========================================================================
   // 15D. MUDA HALISI WA POST & STORY (KUANZIA 1 MIN NA KUENDELEA)
   // =========================================================================
-  (function () {
+  (() => {
     function ensureCreatedAtStamp(item) {
       if (!item) return Date.now();
       if (typeof item.createdAt === 'number' && !Number.isNaN(item.createdAt)) {
@@ -3843,42 +4253,33 @@ document.addEventListener('DOMContentLoaded', () => {
     function refreshAllTimestamps() {
       let changed = false;
 
-      if (Array.isArray(savedPosts)) {
-        savedPosts.forEach((p) => {
-          const hadStamp = typeof p.createdAt === 'number';
-          const ts = ensureCreatedAtStamp(p);
-          if (!hadStamp) changed = true;
+      savedPosts.forEach((p) => {
+        const hadStamp = typeof p.createdAt === 'number';
+        const ts = ensureCreatedAtStamp(p);
+        if (!hadStamp) changed = true;
 
-          const formatted = formatLiveElapsedTime(ts);
-          p.time = formatted;
+        const formatted = formatLiveElapsedTime(ts);
+        p.time = formatted;
 
-          const card = document.querySelector(`.vibe-post[data-post-id="${p.id}"]`);
-          const timeNode = card?.querySelector('.post-head small');
-          if (timeNode && timeNode.textContent !== formatted) {
-            timeNode.textContent = formatted;
-          }
-        });
-        if (changed && typeof savePostsToStorage === 'function') {
-          savePostsToStorage();
+        const card = document.querySelector(`.vibe-post[data-post-id="${p.id}"]`);
+        const timeNode = card?.querySelector('.post-head small');
+        if (timeNode && timeNode.textContent !== formatted) {
+          timeNode.textContent = formatted;
         }
-      }
+      });
+      if (changed) savePostsToStorage();
 
-      if (Array.isArray(savedStories)) {
-        let storyChanged = false;
-        savedStories.forEach((s) => {
-          const hadStamp = typeof s.createdAt === 'number';
-          const ts = ensureCreatedAtStamp(s);
-          if (!hadStamp) storyChanged = true;
-          s.time = formatLiveElapsedTime(ts);
-        });
-        if (storyChanged && typeof saveStoriesToStorage === 'function') {
-          saveStoriesToStorage();
-        }
-      }
+      let storyChanged = false;
+      savedStories.forEach((s) => {
+        const hadStamp = typeof s.createdAt === 'number';
+        const ts = ensureCreatedAtStamp(s);
+        if (!hadStamp) storyChanged = true;
+        s.time = formatLiveElapsedTime(ts);
+      });
+      if (storyChanged) saveStoriesToStorage();
 
-      const activeId = typeof activeViewingStoryId !== 'undefined' ? activeViewingStoryId : null;
-      if (activeId && Array.isArray(savedStories)) {
-        const currentStory = savedStories.find((s) => s.id === activeId);
+      if (activeViewingStoryId) {
+        const currentStory = savedStories.find((s) => s.id === activeViewingStoryId);
         const viewerTimeEl = document.getElementById('story-viewer-time');
         if (currentStory && viewerTimeEl) {
           viewerTimeEl.textContent = formatLiveElapsedTime(ensureCreatedAtStamp(currentStory));
@@ -3889,11 +4290,12 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshAllTimestamps();
     setInterval(refreshAllTimestamps, 30 * 1000);
   })();
+
   // =========================================================================
   // 12E. STORY AUTO-PLAY, PROGRESS BAR & AUTO-NEXT STATUS
   // =========================================================================
-  (function () {
-    const STORY_SLIDE_MS = 10000; // Sekunde 10 kwa kila status/picha
+  (() => {
+    const STORY_SLIDE_MS = 10000;
     let advanceTimer = null;
     let progressRaf = null;
     let slideStartTs = 0;
@@ -3935,12 +4337,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function buildFullStoriesQueue(startStoryObj) {
-      if (!Array.isArray(savedStories) || !savedStories.length) return [];
+      if (!savedStories.length) return [];
       const now = Date.now();
       const alive = savedStories.filter(s => s && (typeof s.expiresAt !== 'number' || s.expiresAt > now));
       if (!alive.length) return [];
 
-      // Panga kulingana na mmiliki ili Story zifuatane vizuri
       const ordered = [];
       const seenIds = new Set();
 
@@ -3969,20 +4370,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function goToNextStatusOrClose() {
       clearAutoAdvance();
 
-      if (!Array.isArray(activeStoryQueue) || !activeStoryQueue.length) {
-        document.getElementById('btn-close-story-viewer')?.click();
+      if (!activeStoryQueue.length) {
+        closeStoryViewer();
         return;
       }
 
-      const nextIdx = (typeof activeStoryIndex === 'number' ? activeStoryIndex : 0) + 1;
+      const nextIdx = activeStoryIndex + 1;
       if (nextIdx < activeStoryQueue.length) {
         activeStoryIndex = nextIdx;
-        if (typeof showStoryAtIndex === 'function') {
-          showStoryAtIndex(nextIdx);
-          startSlideTimerForCurrentStory();
-        }
+        showStoryAtIndex(nextIdx);
+        startSlideTimerForCurrentStory();
       } else {
-        document.getElementById('btn-close-story-viewer')?.click();
+        closeStoryViewer();
       }
     }
 
@@ -3991,21 +4390,16 @@ document.addEventListener('DOMContentLoaded', () => {
       getOrCreateProgressBar();
 
       const currentStory =
-        (Array.isArray(activeStoryQueue) && activeStoryQueue[activeStoryIndex]) ||
-        (typeof activeViewingStoryId !== 'undefined' &&
-          Array.isArray(savedStories) &&
-          savedStories.find(s => s.id === activeViewingStoryId)) ||
+        activeStoryQueue[activeStoryIndex] ||
+        savedStories.find(s => s.id === activeViewingStoryId) ||
         null;
 
       if (!currentStory) return;
 
-      // Kama muda wa masaa 24 umeisha, futa na ruka inayofuata
       if (typeof currentStory.expiresAt === 'number' && currentStory.expiresAt <= Date.now()) {
-        if (Array.isArray(savedStories)) {
-          savedStories = savedStories.filter(s => s.id !== currentStory.id);
-          if (typeof saveStoriesToStorage === 'function') saveStoriesToStorage();
-          if (typeof renderUserStories === 'function') renderUserStories();
-        }
+        savedStories = savedStories.filter(s => s.id !== currentStory.id);
+        saveStoriesToStorage();
+        renderUserStories();
         goToNextStatusOrClose();
         return;
       }
@@ -4045,15 +4439,12 @@ document.addEventListener('DOMContentLoaded', () => {
       resetAndRunTimer();
     }
 
-    // Anza kucheza na kuhamisha status unapofungua Story
     document.addEventListener('click', (e) => {
       if (e.target.closest('.user-story-item')) {
         setTimeout(() => {
           const clickedStory =
-            (Array.isArray(activeStoryQueue) && activeStoryQueue[0]) ||
-            (typeof activeViewingStoryId !== 'undefined' &&
-              Array.isArray(savedStories) &&
-              savedStories.find(s => s.id === activeViewingStoryId)) ||
+            activeStoryQueue[0] ||
+            savedStories.find(s => s.id === activeViewingStoryId) ||
             null;
 
           if (clickedStory) {
@@ -4069,10 +4460,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   })();
+
   // =========================================================================
   // 15E. SHAIMA OFFICIAL PAGE — MATANGAZO YANAYOONEKANA KWA KILA MTU
   // =========================================================================
-  (function () {
+  (() => {
     const SHAIMA_ADS_KEY = 'shaima_official_page_ads_v1';
     const OFFICIAL_PAGE_META = {
       id: 'shaima_official_page',
@@ -4162,7 +4554,7 @@ document.addEventListener('DOMContentLoaded', () => {
             text: txt || 'Tangazo Rasmi la SHAIMA BOOK',
             image: imgUrl || '',
             video: '',
-            ctaText: 'Fungua SHAIMA',
+            ctaText: 'Jifunze Zaidi',
             createdAt: Date.now()
           });
           saveOfficialAds();
@@ -4194,7 +4586,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderForcedShaimaAdsBanner() {
-      const feedList = document.getElementById('feed-list');
       if (!feedList || !feedList.parentElement) return;
 
       let container = document.getElementById('shaima-forced-ads-container');
@@ -4205,7 +4596,6 @@ document.addEventListener('DOMContentLoaded', () => {
         feedList.parentElement.insertBefore(container, feedList);
       }
 
-      // Hakikisha kitufe cha kuweka tangazo la Shaima Page kipo karibu na "Machapisho ya hivi karibuni"
       if (!document.getElementById('shaima-post-official-ad-btn')) {
         const homePage = document.getElementById('page-home');
         const headings = homePage ? Array.from(homePage.querySelectorAll('h2, h3, strong')) : [];
@@ -4267,10 +4657,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderForcedShaimaAdsBanner();
 
-    // Hakikisha tangazo linabaki juu ya feed hata baada ya kuchuja au ku-render upya feed
     const feedObserver = new MutationObserver(() => {
       const container = document.getElementById('shaima-forced-ads-container');
-      const feedList = document.getElementById('feed-list');
       if (container && feedList && container.nextElementSibling !== feedList) {
         feedList.parentElement?.insertBefore(container, feedList);
       }
@@ -4284,1640 +4672,1042 @@ document.addEventListener('DOMContentLoaded', () => {
       feedObserver.observe(homePage, { childList: true, subtree: true });
     }
   })();
+
   // =========================================================================
-  // 15F. FUNGA MATANGAZO YA SHAIMA PAGE KWA ADMIN PEKEE
+  // 16B. SHAIMA PAGE — NAFASI MOJA YA PIN & KUFUTWA AKAUNTI KWA KOSA LA 2
   // =========================================================================
-  (function () {
-    function getActiveAdminPin() {
+  (() => {
+    const PAGE_PIN_KEY = 'shaima_page_pin_strikes_v1';
+    const WARN_TEXT = 'Onyo: Ukikosea mara mbili unatolewa kwenye app na akaunti yako kufutwa kabisa.';
+
+    function getValidPagePins() {
+      let customPin = '';
       try {
-        return (localStorage.getItem('shaima_admin_pin') || '').trim() || '7788';
+        customPin = (localStorage.getItem('shaima_admin_pin') || '').trim();
+      } catch (_) {}
+      const list = [customPin, '7788', '2025', '000123456789'].filter(Boolean);
+      return Array.from(new Set(list));
+    }
+
+    function readStrikes() {
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(PAGE_PIN_KEY) || '{}');
+        return Number(raw?.wrongCount || 0);
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    function writeStrikes(count) {
+      try {
+        sessionStorage.setItem(PAGE_PIN_KEY, JSON.stringify({ wrongCount: count }));
+      } catch (_) {}
+    }
+
+    function purgeCurrentAccountAndKickOut() {
+      try {
+        const targetId = String(savedProfile?.id || '').trim();
+        const targetName = String(savedProfile?.name || '').trim().toLowerCase();
+
+        usersList = usersList.filter((u) => {
+          if (!u) return false;
+          const uid = String(u.id || '').trim();
+          const uname = String(u.name || '').trim().toLowerCase();
+          if (targetId && uid === targetId) return false;
+          if (targetName && uname === targetName) return false;
+          return true;
+        });
+        saveUsersToStorage();
+
+        if (targetId) {
+          try { localStorage.removeItem(`shaima_profile_media_${targetId}`); } catch (_) {}
+        }
+        localStorage.removeItem('shaima_active_user');
+        localStorage.removeItem('shaima_profile');
+        localStorage.setItem('shaima_session_logged_in', 'false');
+        sessionStorage.removeItem('shaima_admin_ok');
+        sessionStorage.removeItem(PAGE_PIN_KEY);
+      } catch (_) {}
+
+      alert('Umekosea PIN mara mbili! Akaunti yako imefutwa kabisa na umetolewa kwenye app.');
+      window.location.reload();
+    }
+
+    function openSinglePinModal(onSuccess) {
+      let modal = document.getElementById('shaima-single-pin-modal');
+      if (modal) modal.remove();
+
+      modal = document.createElement('div');
+      modal.id = 'shaima-single-pin-modal';
+      modal.style.cssText =
+        'position:fixed;inset:0;z-index:10095;background:rgba(2,6,15,0.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+
+      const currentStrikes = readStrikes();
+
+      modal.innerHTML = `
+        <div style="width:100%;max-width:380px;background:#111726;color:#f8fafc;border:1px solid rgba(255,255,255,0.16);border-radius:18px;padding:18px;box-sizing:border-box;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <strong style="font-size:15px;">🔐 Uthibitisho wa SHAIMA Page</strong>
+            <button type="button" id="sp-single-pin-cancel" style="background:rgba(255,255,255,0.12);color:#fff;border:none;border-radius:999px;padding:5px 11px;cursor:pointer;">✕</button>
+          </div>
+
+          <div style="background:rgba(220,38,38,0.16);border:1px solid rgba(248,113,113,0.45);color:#fca5a5;border-radius:12px;padding:10px;font-size:12px;font-weight:700;margin-bottom:12px;line-height:1.45;">
+            ⚠️ ${WARN_TEXT}
+          </div>
+
+          <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">
+            Nafasi moja ya PIN (Makosa: ${currentStrikes}/2)
+          </label>
+          <input type="password" id="sp-single-pin-input" autocomplete="off" placeholder="Ingiza PIN ya SHAIMA Page..." style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;background:#090d16;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:14px;margin-bottom:12px;">
+
+          <button type="button" id="sp-single-pin-submit" style="width:100%;padding:11px;border:none;border-radius:12px;background:#d4ff00;color:#090a0d;font-weight:800;font-size:13.5px;cursor:pointer;">
+            Thibitisha PIN
+          </button>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const inputEl = document.getElementById('sp-single-pin-input');
+      setTimeout(() => inputEl?.focus(), 50);
+
+      const closeModal = () => modal.remove();
+
+      document.getElementById('sp-single-pin-cancel')?.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      const verifyPin = () => {
+        const val = String(inputEl?.value || '').trim();
+        const validPins = getValidPagePins();
+
+        if (validPins.includes(val)) {
+          writeStrikes(0);
+          try { sessionStorage.setItem('shaima_admin_ok', '1'); } catch (_) {}
+          closeModal();
+          if (typeof onSuccess === 'function') onSuccess();
+          return;
+        }
+
+        const nextWrong = readStrikes() + 1;
+        writeStrikes(nextWrong);
+
+        if (nextWrong >= 2) {
+          closeModal();
+          purgeCurrentAccountAndKickOut();
+        } else {
+          alert(`PIN si sahihi (Kosa 1/2). ${WARN_TEXT}`);
+          if (inputEl) {
+            inputEl.value = '';
+            inputEl.focus();
+          }
+          const lbl = modal.querySelector('label');
+          if (lbl) lbl.textContent = `Nafasi moja ya PIN (Makosa: ${nextWrong}/2)`;
+        }
+      };
+
+      document.getElementById('sp-single-pin-submit')?.addEventListener('click', verifyPin);
+      inputEl?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyPin();
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const protectedTrigger = e.target.closest('#shaima-post-official-ad-btn, #shaima-ad-publish-btn, .shaima-del-ad-btn');
+      if (!protectedTrigger) return;
+
+      try {
+        if (sessionStorage.getItem('shaima_admin_ok') === '1') return;
+      } catch (_) {}
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      openSinglePinModal(() => {
+        protectedTrigger.click();
+      });
+    }, true);
+  })();
+
+  // =========================================================================
+  // 16C. SEHEMU YA KUBADILI PASSWORD / PIN YA SHAIMA PAGE NDANI YA DASHBOARD
+  // =========================================================================
+  (() => {
+    const PAGE_PIN_STORAGE = 'shaima_admin_pin';
+
+    function readCurrentPagePin() {
+      try {
+        return String(localStorage.getItem(PAGE_PIN_STORAGE) || '').trim() || '7788';
       } catch (_) {
         return '7788';
       }
     }
 
-    function isAuthorizedAdmin() {
+    function saveNewPagePin(newPin) {
       try {
-        if (sessionStorage.getItem('shaima_admin_ok') === '1') return true;
+        localStorage.setItem(PAGE_PIN_STORAGE, String(newPin).trim());
+        sessionStorage.removeItem('shaima_admin_ok');
       } catch (_) {}
-
-      const entered = prompt('Ingiza Admin PIN ili kupost/kudhibiti Tangazo la SHAIMA Page:');
-      if (entered === null) return false;
-
-      const clean = String(entered).trim();
-      const validPins = [getActiveAdminPin(), '7788', '2025', '000123456789'];
-      if (validPins.includes(clean)) {
-        try { sessionStorage.setItem('shaima_admin_ok', '1'); } catch (_) {}
-        return true;
-      }
-
-      alert('Ruhusa imekataliwa: Matangazo ya SHAIMA Page yanawekwa na Admin pekee.');
-      return false;
     }
 
-    document.addEventListener('click', (e) => {
-      const postAdTrigger = e.target.closest('#shaima-post-official-ad-btn');
-      if (postAdTrigger && !isAuthorizedAdmin()) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        const adModal = document.getElementById('shaima-official-ad-modal');
-        if (adModal) {
-          adModal.hidden = true;
-          adModal.style.display = 'none';
+    function ensureChangePagePinBox() {
+      const dashModal = document.getElementById('shaima-page-dashboard-modal');
+      if (!dashModal) return;
+      if (document.getElementById('shaima-change-page-pin-box')) return;
+
+      const innerCard = dashModal.firstElementChild;
+      if (!innerCard) return;
+
+      const box = document.createElement('div');
+      box.id = 'shaima-change-page-pin-box';
+      box.style.cssText =
+        'background:#131c2e;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:12px;margin-top:14px;margin-bottom:14px;';
+
+      box.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:13.5px;">🔑 Badili Password / PIN ya SHAIMA Page</strong>
+          <span style="font-size:11px;color:#94a3b8;">Ulinzi wa Page</span>
+        </div>
+
+        <input type="password" id="sp-current-pin-input" autocomplete="off" placeholder="Password / PIN ya sasa..." style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:11px;background:#0b101b;color:#fff;border:1px solid rgba(255,255,255,0.16);margin-bottom:8px;font-size:13px;">
+
+        <input type="password" id="sp-new-pin-input" autocomplete="off" placeholder="Password / PIN mpya ya SHAIMA Page..." style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:11px;background:#0b101b;color:#fff;border:1px solid rgba(255,255,255,0.16);margin-bottom:10px;font-size:13px;">
+
+        <button type="button" id="sp-save-new-pin-btn" style="width:100%;padding:10px;border:none;border-radius:11px;background:#38bdf8;color:#06101c;font-weight:800;font-size:13px;cursor:pointer;">
+          Hifadhi Password Mpya ya Page
+        </button>
+
+        <div id="sp-pin-change-status" style="font-size:12px;margin-top:7px;min-height:16px;"></div>
+      `;
+
+      const listSection = document.getElementById('sp-dash-ads-list')?.parentElement;
+      if (listSection && listSection.parentElement === innerCard) {
+        innerCard.insertBefore(box, listSection);
+      } else {
+        innerCard.appendChild(box);
+      }
+
+      document.getElementById('sp-save-new-pin-btn')?.addEventListener('click', () => {
+        const curInp = document.getElementById('sp-current-pin-input');
+        const newInp = document.getElementById('sp-new-pin-input');
+        const statusEl = document.getElementById('sp-pin-change-status');
+
+        const curVal = String(curInp?.value || '').trim();
+        const newVal = String(newInp?.value || '').trim();
+        const activePin = readCurrentPagePin();
+
+        if (!curVal || !newVal) {
+          if (statusEl) {
+            statusEl.style.color = '#fca5a5';
+            statusEl.textContent = 'Weka password ya sasa na password mpya ya SHAIMA Page.';
+          }
+          return;
         }
-        return;
-      }
 
-      const publishAdBtn = e.target.closest('#shaima-ad-publish-btn');
-      if (publishAdBtn && !isAuthorizedAdmin()) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        return;
-      }
+        if (curVal !== activePin && curVal !== '7788' && curVal !== '2025') {
+          if (statusEl) {
+            statusEl.style.color = '#fca5a5';
+            statusEl.textContent = 'Password / PIN ya sasa si sahihi.';
+          }
+          return;
+        }
 
-      const delAdBtn = e.target.closest('.shaima-del-ad-btn');
-      if (delAdBtn && !isAuthorizedAdmin()) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
+        if (newVal.length < 4) {
+          if (statusEl) {
+            statusEl.style.color = '#fca5a5';
+            statusEl.textContent = 'Password mpya iwe na angalau herufi/tarakimu 4.';
+          }
+          return;
+        }
+
+        saveNewPagePin(newVal);
+        if (curInp) curInp.value = '';
+        if (newInp) newInp.value = '';
+
+        if (statusEl) {
+          statusEl.style.color = '#86efac';
+          statusEl.textContent = '✅ Password / PIN mpya ya SHAIMA Page imehifadhiwa kikamilifu!';
+        }
+      });
+    }
+
+    const observer = new MutationObserver(() => {
+      const m = document.getElementById('shaima-page-dashboard-modal');
+      if (m && !m.hidden && m.style.display !== 'none') {
+        ensureChangePagePinBox();
       }
-    }, true);
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'hidden']
+    });
   })();
+
   // =========================================================================
-  // 15G. KITUFE CHA "POST TANGAZO" KIONEKANE KWENYE AKAUNTI YAKO PEKEE
+  // 16. SHAIMA MUSIC LIBRARY (INDEXEDDB) + ARTIST POSTING + ADMIN APPROVAL
   // =========================================================================
-  (function () {
-    // Badilisha hapa ikiwa unataka akaunti maalum (mf. jina, @handle, au namba yako)
-    const OWNER_ACCOUNT_NAMES = ['trust music baby', 'shaima book official'];
-    const OWNER_ACCOUNT_HANDLES = ['@trustmusicbaby', '@shaimabook'];
-    const OWNER_ACCOUNT_PHONES = ['+255786494798', '0786494798', '255786494798'];
+  (() => {
+    const DB_NAME = 'shaima_music_db_v1';
+    const STORE_NAME = 'songs';
+    const ADMIN_PIN_KEY = 'shaima_music_admin_pin_v1';
+    const PASSCODE_KEY = 'shaima_artist_passcodes_v1';
+    const SONG_PRICE_KEY = 'shaima_song_price_v1';
+    const DEFAULT_ADMIN_PIN = '000123456789';
+    const DEFAULT_PASSCODES = ['SHAIMA2026', 'TRUST2026', 'CHIMALA100'];
+    const DEFAULT_SONG_PRICE = 'TZS 5,000';
+    const PAYMENT_PHONE = '0786494798';
 
-    function readCurrentAccount() {
-      let active = null;
-      let prof = null;
-      try { active = JSON.parse(localStorage.getItem('shaima_active_user') || 'null'); } catch (_) {}
-      try { prof = JSON.parse(localStorage.getItem('shaima_profile') || 'null'); } catch (_) {}
+    let mlTargetMode = 'library';
+    let pickedAudioFile = null;
+    let adminUnlocked = false;
+    let dbPromise = null;
 
-      const name = String(active?.name || prof?.name || savedProfile?.name || '').trim().toLowerCase();
-      const handle = String(active?.handle || prof?.handle || savedProfile?.handle || '').trim().toLowerCase();
-      const phone = String(active?.phone || active?.contact || prof?.phone || savedProfile?.phone || '')
-        .replace(/[\s\-()]/g, '')
-        .toLowerCase();
-      const id = String(active?.id || prof?.id || savedProfile?.id || '').trim().toLowerCase();
-
-      return { name, handle, phone, id };
-    }
-
-    function isMySpecialAdAccount() {
-      const acc = readCurrentAccount();
-      if (!acc.name && !acc.handle && !acc.phone && !acc.id) return false;
-
-      if (OWNER_ACCOUNT_NAMES.includes(acc.name)) return true;
-      if (OWNER_ACCOUNT_HANDLES.includes(acc.handle)) return true;
-      if (OWNER_ACCOUNT_PHONES.includes(acc.phone)) return true;
-
-      // Kama bado hujaweka jina/namba maalum kwenye orodha ya juu, ruhusu mtumiaji wa kwanza aliyesajiliwa au admin
-      try {
-        if (sessionStorage.getItem('shaima_admin_ok') === '1') return true;
-        const allUsers = JSON.parse(localStorage.getItem('shaima_users') || '[]');
-        if (Array.isArray(allUsers) && allUsers.length > 0 && String(allUsers[0].id || '').toLowerCase() === acc.id) {
-          return true;
+    function openMusicDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB haipatikani'));
+          return;
         }
-      } catch (_) {}
-
-      return false;
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
     }
 
-    function syncPostAdButtonVisibility() {
-      const btn = document.getElementById('shaima-post-official-ad-btn');
-      const allowed = isMySpecialAdAccount();
-
-      if (btn) {
-        btn.style.display = allowed ? 'inline-flex' : 'none';
-        btn.hidden = !allowed;
-      }
-
-      if (!allowed) {
-        const adModal = document.getElementById('shaima-official-ad-modal');
-        if (adModal) {
-          adModal.hidden = true;
-          adModal.style.display = 'none';
-        }
-      }
+    async function dbGetAllSongs() {
+      const db = await openMusicDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    syncPostAdButtonVisibility();
+    async function dbPutSong(songObj) {
+      const db = await openMusicDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(songObj);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
 
-    // Angalia upya kila mtu anapobofya, ku-login, au kubadilisha ukurasa
-    document.addEventListener('click', (e) => {
-      const isAdAction = e.target.closest('#shaima-post-official-ad-btn, #shaima-ad-publish-btn, .shaima-del-ad-btn');
-      if (isAdAction && !isMySpecialAdAccount()) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        syncPostAdButtonVisibility();
-        return;
-      }
-      setTimeout(syncPostAdButtonVisibility, 60);
-    }, true);
+    async function dbDeleteSong(songId) {
+      const db = await openMusicDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(songId);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
 
-    document.addEventListener('submit', () => {
-      setTimeout(syncPostAdButtonVisibility, 120);
-    }, true);
-  })();
-  // =========================================================================
-  // 15H. SHAIMA PAGE KAMA DASHBOARD (SAFI & KWENYE AKAUNTI YAKO PEKEE)
-  // =========================================================================
-  (function () {
-    const DASH_ADS_KEY = 'shaima_official_page_ads_v1';
-    const OWNER_NAMES = ['trust music baby', 'shaima book official'];
-    const OWNER_HANDLES = ['@trustmusicbaby', '@shaimabook'];
-    const OWNER_PHONES = ['+255786494798', '0786494798', '255786494798'];
+    function getAdminPin() {
+      const saved = (localStorage.getItem(ADMIN_PIN_KEY) || '').trim();
+      return saved || DEFAULT_ADMIN_PIN;
+    }
 
-    function readAdsList() {
+    function getPasscodes() {
       try {
-        const list = JSON.parse(localStorage.getItem(DASH_ADS_KEY) || '[]');
-        return Array.isArray(list) ? list : [];
-      } catch (_) {
-        return [];
-      }
+        const parsed = JSON.parse(localStorage.getItem(PASSCODE_KEY) || 'null');
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch (e) {}
+      localStorage.setItem(PASSCODE_KEY, JSON.stringify(DEFAULT_PASSCODES));
+      return [...DEFAULT_PASSCODES];
     }
 
-    function writeAdsList(list) {
-      try {
-        localStorage.setItem(DASH_ADS_KEY, JSON.stringify(list));
-      } catch (_) {}
+    function savePasscodes(list) {
+      localStorage.setItem(PASSCODE_KEY, JSON.stringify(list));
     }
 
-    function canAccessShaimaDashboard() {
-      let active = null;
-      let prof = null;
-      try { active = JSON.parse(localStorage.getItem('shaima_active_user') || 'null'); } catch (_) {}
-      try { prof = JSON.parse(localStorage.getItem('shaima_profile') || 'null'); } catch (_) {}
-
-      const name = String(active?.name || prof?.name || savedProfile?.name || '').trim().toLowerCase();
-      const handle = String(active?.handle || prof?.handle || savedProfile?.handle || '').trim().toLowerCase();
-      const phone = String(active?.phone || active?.contact || prof?.phone || savedProfile?.phone || '')
-        .replace(/[\s\-()]/g, '')
-        .toLowerCase();
-      const id = String(active?.id || prof?.id || savedProfile?.id || '').trim().toLowerCase();
-
-      if (OWNER_NAMES.includes(name) || OWNER_HANDLES.includes(handle) || OWNER_PHONES.includes(phone)) {
-        return true;
-      }
-
-      try {
-        if (sessionStorage.getItem('shaima_admin_ok') === '1') return true;
-        const users = JSON.parse(localStorage.getItem('shaima_users') || '[]');
-        if (Array.isArray(users) && users.length > 0 && String(users[0].id || '').toLowerCase() === id) {
-          return true;
-        }
-      } catch (_) {}
-
-      return false;
+    function getSongPrice() {
+      return (localStorage.getItem(SONG_PRICE_KEY) || '').trim() || DEFAULT_SONG_PRICE;
     }
 
-    function ensureShaimaPageDashboardModal() {
-      let modal = document.getElementById('shaima-page-dashboard-modal');
+    function setSongPrice(val) {
+      localStorage.setItem(SONG_PRICE_KEY, (val || '').trim() || DEFAULT_SONG_PRICE);
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result || '');
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function readAudioDuration(audioSrc) {
+      return new Promise((resolve) => {
+        const a = new Audio();
+        a.preload = 'metadata';
+        a.src = audioSrc;
+        a.onloadedmetadata = () => {
+          const secs = Math.round(a.duration || 0);
+          if (!secs || !isFinite(secs)) {
+            resolve('Audio');
+            return;
+          }
+          const m = Math.floor(secs / 60);
+          const s = secs % 60;
+          resolve(`${m}:${String(s).padStart(2, '0')}`);
+        };
+        a.onerror = () => resolve('Audio');
+      });
+    }
+
+    function ensureMusicLibraryModal() {
+      let modal = document.getElementById('shaima-music-library-modal');
       if (modal) return modal;
 
       modal = document.createElement('div');
-      modal.id = 'shaima-page-dashboard-modal';
-      modal.hidden = true;
-      modal.style.cssText =
-        'position:fixed;inset:0;z-index:10080;background:rgba(2,6,15,0.9);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
+      modal.id = 'shaima-music-library-modal';
+      modal.style.cssText = `
+        position: fixed; inset: 0; z-index: 10050; background: #07090f; color: #fff;
+        display: none; flex-direction: column; width: 100vw; max-width: 100%;
+        height: 100dvh; box-sizing: border-box;
+      `;
 
       modal.innerHTML = `
-        <div style="width:100%;max-width:460px;max-height:88vh;overflow-y:auto;background:#0f1624;color:#f8fafc;border:1px solid rgba(255,255,255,0.14);border-radius:20px;padding:16px;box-sizing:border-box;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-            <div>
-              <div style="font-weight:800;font-size:16px;">📄 SHAIMA Page Dashboard</div>
-              <div style="font-size:12px;color:#94a3b8;">Akaunti Rasmi • Dhibiti Matangazo Yako</div>
-            </div>
-            <button type="button" id="sp-dash-close-btn" style="background:rgba(255,255,255,0.12);color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer;">✕</button>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px;">
-            <div style="background:#172136;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;">
-              <div id="sp-dash-ads-count" style="font-size:20px;font-weight:800;color:#d4ff00;">0</div>
-              <div style="font-size:12px;color:#cbd5e1;">Matangazo Hai</div>
-            </div>
-            <div style="background:#172136;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px;">
-              <div style="font-size:14px;font-weight:800;color:#38bdf8;margin-top:3px;">ACTIVE ✔</div>
-              <div style="font-size:12px;color:#cbd5e1;">Hali ya Shaima Page</div>
-            </div>
-          </div>
-
-          <div style="background:#131c2e;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:12px;margin-bottom:14px;">
-            <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">✍️ Chapisha Tangazo Jipya</div>
-            <textarea id="sp-dash-ad-text" rows="3" placeholder="Andika tangazo la Shaima Page..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;background:#0b101b;color:#fff;border:1px solid rgba(255,255,255,0.16);margin-bottom:8px;font-size:13px;"></textarea>
-            <input type="file" id="sp-dash-ad-img" accept="image/*" style="width:100%;font-size:12px;color:#cbd5e1;margin-bottom:10px;">
-            <button type="button" id="sp-dash-publish-btn" style="width:100%;padding:11px;border:none;border-radius:12px;background:#d4ff00;color:#090a0d;font-weight:800;font-size:13.5px;cursor:pointer;">
-              🚀 Chapisha Kwenye Shaima Page
-            </button>
-          </div>
-
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(13,16,24,0.98);border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
           <div>
-            <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#cbd5e1;">📋 Matangazo Yaliyowekwa</div>
-            <div id="sp-dash-ads-list"></div>
+            <strong style="font-size:15px;">🎵 SHAIMA Music Library</strong>
+            <div style="font-size:11.5px;opacity:0.75;">Nyimbo zilizoidhinishwa na Admin</div>
+          </div>
+          <button type="button" id="ml-close-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.22);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;">✕</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 14px;background:#0c0f17;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;">
+          <button type="button" class="ml-tab-btn active" data-ml-tab="approved" style="padding:8px 6px;border-radius:10px;border:1px solid #d4ff00;background:rgba(212,255,00,0.16);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">🎧 Nyimbo Zote</button>
+          <button type="button" class="ml-tab-btn" data-ml-tab="artist" style="padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">🎤 Post Wimbo</button>
+          <button type="button" class="ml-tab-btn" data-ml-tab="admin" style="padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">🛡️ Admin (<span id="ml-pending-badge">0</span>)</button>
+        </div>
+
+        <div id="ml-panel-approved" style="flex:1;overflow-y:auto;padding:14px;">
+          <input type="search" id="ml-search-input" placeholder="Tafuta jina la wimbo au msanii..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;outline:none;">
+          <div id="ml-approved-list"></div>
+        </div>
+
+        <div id="ml-panel-artist" style="display:none;flex:1;overflow-y:auto;padding:14px;">
+          <div style="background:rgba(212,255,0,0.08);border:1px solid rgba(212,255,0,0.3);border-radius:14px;padding:12px;margin-bottom:14px;font-size:12.5px;line-height:1.5;">
+            <strong style="color:#d4ff00;">💰 Gharama & Passcode ya Kupost Wimbo:</strong><br>
+            1. Gharama ya kupost wimbo mmoja ni <strong id="ml-price-display">${escapeHTML(getSongPrice())}</strong>.<br>
+            2. Lipa kwenda namba <strong>${PAYMENT_PHONE}</strong> kisha upate <strong>Passcode</strong> kutoka kwa Admin.<br>
+            3. Ukishapost, Admin atakagua na kuidhinisha wimbo wako uonekane kwa watu wote.
+          </div>
+
+          <form id="ml-artist-upload-form" style="display:flex;flex-direction:column;gap:10px;">
+            <input type="text" id="ml-song-title" placeholder="Jina la Wimbo (mf. Nakupenda)" required style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:11px 12px;font-size:13.5px;outline:none;">
+            <input type="text" id="ml-song-artist" placeholder="Jina la Msanii" value="${escapeHTML(savedProfile.name || '')}" required style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:11px 12px;font-size:13.5px;outline:none;">
+            <input type="text" id="ml-artist-phone" placeholder="Namba yako ya Simu iliyofanya malipo" value="${escapeHTML(savedProfile.phone || '')}" required style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:11px 12px;font-size:13.5px;outline:none;">
+            <input type="text" id="ml-artist-passcode" placeholder="Weka Passcode ya Malipo (kutoka Admin)" required style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(212,255,0,0.4);border-radius:12px;padding:11px 12px;font-size:13.5px;outline:none;">
+
+            <div style="border:1px dashed rgba(255,255,255,0.25);border-radius:12px;padding:12px;text-align:center;">
+              <input type="file" id="ml-audio-file-input" accept="audio/*" hidden>
+              <button type="button" id="ml-pick-audio-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.24);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;">📁 Chagua Faili la Audio (MP3 / M4A / WAV)</button>
+              <div id="ml-picked-audio-name" style="font-size:12px;opacity:0.8;margin-top:6px;">Hakuna faili lililochaguliwa</div>
+            </div>
+
+            <button type="submit" id="ml-submit-song-btn" style="background:#d4ff00;color:#090a0d;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;">🚀 Tuma Wimbo kwa Ukaguzi wa Admin</button>
+          </form>
+        </div>
+
+        <div id="ml-panel-admin" style="display:none;flex:1;overflow-y:auto;padding:14px;">
+          <div id="ml-admin-lock-box" style="max-width:360px;margin:20px auto;text-align:center;">
+            <p style="font-size:13px;opacity:0.85;margin-bottom:10px;">🔒 Sehemu ya Admin pekee. Ingiza PIN ya siri:</p>
+            <input type="password" id="ml-admin-pin-input" placeholder="Ingiza PIN ya Admin" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:11px;font-size:14px;margin-bottom:10px;text-align:center;">
+            <button type="button" id="ml-admin-unlock-btn" style="width:100%;background:#d4ff00;color:#090a0d;border:none;border-radius:12px;padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;">Fungua Admin Panel</button>
+          </div>
+
+          <div id="ml-admin-workspace" style="display:none;">
+            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px;margin-bottom:14px;">
+              <strong style="font-size:13.5px;display:block;margin-bottom:8px;">⚙️ Mipangilio ya Malipo & Passcodes (Namba: ${PAYMENT_PHONE})</strong>
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <input type="text" id="ml-admin-price-input" value="${escapeHTML(getSongPrice())}" placeholder="Gharama (mf. TZS 5,000)" style="flex:1;background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:8px 10px;font-size:12.5px;">
+                <button type="button" id="ml-admin-save-price-btn" style="background:#d4ff00;color:#090a0d;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;">Hifadhi Bei</button>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:8px;">
+                <input type="text" id="ml-admin-new-passcode" placeholder="Tengeneza Passcode mpya..." style="flex:1;background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:8px 10px;font-size:12.5px;">
+                <button type="button" id="ml-admin-add-passcode-btn" style="background:#1769ff;color:#fff;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;">+ Ongeza</button>
+              </div>
+              <div id="ml-admin-passcodes-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px;margin-bottom:14px;">
+              <strong style="font-size:13.5px;display:block;margin-bottom:8px;">🔐 Badili PIN ya Siri ya Admin</strong>
+              <div style="display:flex;gap:8px;">
+                <input type="password" id="ml-admin-new-pin-input" placeholder="Weka PIN mpya (angalau tarakimu 6)" style="flex:1;background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:8px 10px;font-size:12.5px;">
+                <button type="button" id="ml-admin-change-pin-btn" style="background:#d4ff00;color:#090a0d;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;">Badili PIN</button>
+              </div>
+            </div>
+
+            <h4 style="margin:0 0 8px;font-size:14px;color:#d4ff00;">⏳ Nyimbo Zinazosubiri Ruhusa (Pending)</h4>
+            <div id="ml-admin-pending-list" style="margin-bottom:16px;"></div>
+
+            <h4 style="margin:0 0 8px;font-size:14px;">✅ Nyimbo Zilizoidhinishwa (Approved)</h4>
+            <div id="ml-admin-approved-list"></div>
           </div>
         </div>
       `;
 
       document.body.appendChild(modal);
 
-      document.getElementById('sp-dash-close-btn')?.addEventListener('click', () => {
-        modal.hidden = true;
+      document.getElementById('ml-close-btn')?.addEventListener('click', () => {
         modal.style.display = 'none';
+        modal.hidden = true;
       });
 
-      document.getElementById('sp-dash-publish-btn')?.addEventListener('click', () => {
-        if (!canAccessShaimaDashboard()) return;
-        const txt = (document.getElementById('sp-dash-ad-text')?.value || '').trim();
-        const fileInp = document.getElementById('sp-dash-ad-img');
-        const file = fileInp?.files && fileInp.files[0];
-
-        const saveNewAd = (imgData) => {
-          if (!txt && !imgData) {
-            alert('Andika ujumbe wa tangazo au chagua picha kwanza.');
-            return;
-          }
-          const ads = readAdsList();
-          ads.unshift({
-            id: 'sp_ad_' + Date.now(),
-            author: 'SHAIMA BOOK Official',
-            handle: '@shaimabook',
-            text: txt || 'Tangazo Rasmi la SHAIMA BOOK',
-            image: imgData || '',
-            createdAt: Date.now()
+      modal.querySelectorAll('.ml-tab-btn[data-ml-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.mlTab;
+          modal.querySelectorAll('.ml-tab-btn').forEach(b => {
+            const active = b === btn;
+            b.style.borderColor = active ? '#d4ff00' : 'rgba(255,255,255,0.18)';
+            b.style.background = active ? 'rgba(212,255,0,0.16)' : 'rgba(255,255,255,0.06)';
           });
-          writeAdsList(ads);
-          if (document.getElementById('sp-dash-ad-text')) document.getElementById('sp-dash-ad-text').value = '';
-          if (fileInp) fileInp.value = '';
-          refreshShaimaPageDashboard();
-        };
+          document.getElementById('ml-panel-approved').style.display = tab === 'approved' ? 'block' : 'none';
+          document.getElementById('ml-panel-artist').style.display = tab === 'artist' ? 'block' : 'none';
+          document.getElementById('ml-panel-admin').style.display = tab === 'admin' ? 'block' : 'none';
+          refreshMusicLibraryUI();
+        });
+      });
 
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (ev) => saveNewAd(ev.target.result || '');
-          reader.readAsDataURL(file);
-        } else {
-          saveNewAd('');
+      document.getElementById('ml-search-input')?.addEventListener('input', refreshMusicLibraryUI);
+
+      document.getElementById('ml-pick-audio-btn')?.addEventListener('click', () => {
+        document.getElementById('ml-audio-file-input')?.click();
+      });
+
+      document.getElementById('ml-audio-file-input')?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        const lbl = document.getElementById('ml-picked-audio-name');
+        if (!f) {
+          pickedAudioFile = null;
+          if (lbl) lbl.textContent = 'Hakuna faili lililochaguliwa';
+          return;
         }
+        if (f.size > 25 * 1024 * 1024) {
+          alert('Faili la wimbo ni kubwa sana (zaidi ya 25MB). Chagua faili dogo zaidi.');
+          e.target.value = '';
+          pickedAudioFile = null;
+          return;
+        }
+        pickedAudioFile = f;
+        if (lbl) lbl.textContent = `✅ ${f.name} (${(f.size / (1024 * 1024)).toFixed(1)} MB)`;
+      });
+
+      document.getElementById('ml-artist-upload-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = (document.getElementById('ml-song-title')?.value || '').trim();
+        const artist = (document.getElementById('ml-song-artist')?.value || '').trim();
+        const phone = (document.getElementById('ml-artist-phone')?.value || '').trim();
+        const passcode = (document.getElementById('ml-artist-passcode')?.value || '').trim().toUpperCase();
+
+        if (!title || !artist || !phone || !passcode) {
+          alert('Jaza taarifa zote kwanza.');
+          return;
+        }
+        if (!pickedAudioFile) {
+          alert('Chagua faili la wimbo (audio) kwanza!');
+          return;
+        }
+
+        const validCodes = getPasscodes().map(c => c.toUpperCase());
+        if (!validCodes.includes(passcode)) {
+          alert(`Passcode si sahihi! Lipia ${getSongPrice()} kwenda ${PAYMENT_PHONE} ili kupata Passcode halali kutoka kwa Admin.`);
+          return;
+        }
+
+        const submitBtn = document.getElementById('ml-submit-song-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = '⏳ Inapakia wimbo...';
+        }
+
+        try {
+          const tempUrl = URL.createObjectURL(pickedAudioFile);
+          const durationLabel = await readAudioDuration(tempUrl);
+          URL.revokeObjectURL(tempUrl);
+
+          const newSong = {
+            id: `song_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            artist,
+            uploaderId: savedProfile.id,
+            uploaderPhone: phone,
+            passcodeUsed: passcode,
+            duration: durationLabel,
+            status: 'pending',
+            audioBlob: pickedAudioFile,
+            createdAt: Date.now()
+          };
+
+          await dbPutSong(newSong);
+
+          e.target.reset();
+          pickedAudioFile = null;
+          const lbl = document.getElementById('ml-picked-audio-name');
+          if (lbl) lbl.textContent = 'Hakuna faili lililochaguliwa';
+
+          alert('✅ Wimbo wako umetumwa! Unasubiri ruhusa ya Admin ili uonekane kwenye SHAIMA Music Library.');
+          refreshMusicLibraryUI();
+        } catch (err) {
+          alert('Imeshindikana kuhifadhi wimbo. Jaribu tena.');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🚀 Tuma Wimbo kwa Ukaguzi wa Admin';
+          }
+        }
+      });
+
+      document.getElementById('ml-admin-unlock-btn')?.addEventListener('click', () => {
+        const pinVal = (document.getElementById('ml-admin-pin-input')?.value || '').trim();
+        if (pinVal === getAdminPin()) {
+          adminUnlocked = true;
+          document.getElementById('ml-admin-lock-box').style.display = 'none';
+          document.getElementById('ml-admin-workspace').style.display = 'block';
+          refreshMusicLibraryUI();
+        } else {
+          alert('PIN ya Admin si sahihi!');
+        }
+      });
+
+      document.getElementById('ml-admin-save-price-btn')?.addEventListener('click', () => {
+        const val = document.getElementById('ml-admin-price-input')?.value || '';
+        setSongPrice(val);
+        const disp = document.getElementById('ml-price-display');
+        if (disp) disp.textContent = getSongPrice();
+        alert(`Gharama imesasishwa kuwa: ${getSongPrice()}`);
+      });
+
+      document.getElementById('ml-admin-add-passcode-btn')?.addEventListener('click', () => {
+        const inp = document.getElementById('ml-admin-new-passcode');
+        const code = (inp?.value || '').trim().toUpperCase();
+        if (!code) return;
+        const list = getPasscodes();
+        if (!list.includes(code)) {
+          list.unshift(code);
+          savePasscodes(list);
+        }
+        if (inp) inp.value = '';
+        refreshMusicLibraryUI();
+      });
+
+      document.getElementById('ml-admin-change-pin-btn')?.addEventListener('click', () => {
+        const inp = document.getElementById('ml-admin-new-pin-input');
+        const nextPin = (inp?.value || '').trim();
+        if (nextPin.length < 6) {
+          alert('PIN mpya lazima iwe na angalau tarakimu au herufi 6.');
+          return;
+        }
+        localStorage.setItem(ADMIN_PIN_KEY, nextPin);
+        if (inp) inp.value = '';
+        alert('✅ PIN ya siri ya Admin imebadilishwa kikamilifu!');
       });
 
       return modal;
     }
 
-    function refreshShaimaPageDashboard() {
-      const ads = readAdsList();
-      const countEl = document.getElementById('sp-dash-ads-count');
-      const listEl = document.getElementById('sp-dash-ads-list');
-      if (countEl) countEl.textContent = String(ads.length);
-      if (!listEl) return;
-
-      if (!ads.length) {
-        listEl.innerHTML = `<div style="font-size:12.5px;color:#94a3b8;padding:10px 0;">Hakuna tangazo lililowekwa bado.</div>`;
-        return;
+    async function refreshMusicLibraryUI() {
+      let allSongs = [];
+      try {
+        allSongs = await dbGetAllSongs();
+      } catch (e) {
+        allSongs = [];
       }
 
-      listEl.innerHTML = ads
-        .map((ad) => `
-          <div style="background:#131c2e;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:11px;margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-              <div style="font-size:13px;line-height:1.4;white-space:pre-wrap;word-break:break-word;">${escapeHTML(ad.text || '')}</div>
-              <button type="button" data-sp-del-ad="${escapeHTML(ad.id)}" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;flex-shrink:0;">Futa</button>
-            </div>
-            ${ad.image ? `<img src="${ad.image}" alt="Ad" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px;">` : ''}
-          </div>
-        `)
-        .join('');
+      allSongs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      listEl.querySelectorAll('[data-sp-del-ad]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (!canAccessShaimaDashboard()) return;
-          const id = btn.getAttribute('data-sp-del-ad');
-          writeAdsList(readAdsList().filter((item) => item.id !== id));
-          refreshShaimaPageDashboard();
+      const approvedSongs = allSongs.filter(s => s.status === 'approved');
+      const pendingSongs = allSongs.filter(s => s.status === 'pending');
+
+      const badge = document.getElementById('ml-pending-badge');
+      if (badge) badge.textContent = String(pendingSongs.length);
+
+      const q = (document.getElementById('ml-search-input')?.value || '').trim().toLowerCase();
+      const filteredApproved = approvedSongs.filter(s =>
+        !q ||
+        (s.title || '').toLowerCase().includes(q) ||
+        (s.artist || '').toLowerCase().includes(q)
+      );
+
+      const approvedBox = document.getElementById('ml-approved-list');
+      if (approvedBox) {
+        approvedBox.innerHTML = filteredApproved.length
+          ? filteredApproved.map(song => {
+              const objUrl = song.audioBlob ? URL.createObjectURL(song.audioBlob) : '';
+              return `
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:11px 12px;margin-bottom:10px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                    <div style="min-width:0;">
+                      <strong style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎵 ${escapeHTML(song.title)}</strong>
+                      <small style="opacity:0.75;font-size:12px;">${escapeHTML(song.artist)} • ${escapeHTML(song.duration || 'Audio')}</small>
+                    </div>
+                    <button type="button" class="ml-use-song-btn" data-song-id="${escapeHTML(song.id)}" style="background:#d4ff00;color:#090a0d;border:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;">
+                      ${mlTargetMode === 'studio-photo' ? '+ Weka Kwenye Picha' : '+ Weka Kwenye Post'}
+                    </button>
+                  </div>
+                  ${objUrl ? `<audio controls preload="none" src="${objUrl}" style="width:100%;height:34px;"></audio>` : ''}
+                </div>
+              `;
+            }).join('')
+          : `<p style="text-align:center;opacity:0.7;font-size:13px;padding:26px 10px;">Hakuna wimbo ulioidhinishwa bado. Wasanii wanaweza kupost kwenye tab ya <strong>🎤 Post Wimbo</strong>.</p>`;
+
+        approvedBox.querySelectorAll('.ml-use-song-btn[data-song-id]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const song = approvedSongs.find(s => s.id === btn.dataset.songId);
+            if (!song) return;
+
+            let dataUrl = '';
+            if (song.audioBlob) {
+              try {
+                dataUrl = await blobToDataUrl(song.audioBlob);
+              } catch (e) {}
+            }
+
+            if (mlTargetMode === 'studio-photo') {
+              window.setStudioSelectedTrack?.(`${song.artist} — ${song.title}`, dataUrl);
+            } else {
+              selectedPostSong = {
+                id: song.id,
+                title: song.title,
+                artist: song.artist,
+                duration: song.duration || 'Audio',
+                audioUrl: dataUrl || (song.audioBlob ? URL.createObjectURL(song.audioBlob) : '')
+              };
+              updateSelectedSongBadge();
+            }
+
+            const modal = document.getElementById('shaima-music-library-modal');
+            if (modal) {
+              modal.style.display = 'none';
+              modal.hidden = true;
+            }
+          });
         });
-      });
+      }
+
+      if (!adminUnlocked) return;
+
+      const codesBox = document.getElementById('ml-admin-passcodes-list');
+      if (codesBox) {
+        const codes = getPasscodes();
+        codesBox.innerHTML = codes.map(c => `
+          <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(212,255,0,0.15);border:1px solid rgba(212,255,0,0.35);color:#d4ff00;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;">
+            ${escapeHTML(c)}
+            <button type="button" data-del-passcode="${escapeHTML(c)}" style="background:none;border:none;color:#fff;cursor:pointer;font-weight:700;padding:0;">✕</button>
+          </span>
+        `).join('');
+
+        codesBox.querySelectorAll('[data-del-passcode]').forEach(b => {
+          b.addEventListener('click', () => {
+            const next = getPasscodes().filter(x => x !== b.dataset.delPasscode);
+            savePasscodes(next);
+            refreshMusicLibraryUI();
+          });
+        });
+      }
+
+      const pendingBox = document.getElementById('ml-admin-pending-list');
+      if (pendingBox) {
+        pendingBox.innerHTML = pendingSongs.length
+          ? pendingSongs.map(s => {
+              const objUrl = s.audioBlob ? URL.createObjectURL(s.audioBlob) : '';
+              return `
+                <div style="background:rgba(255,193,7,0.08);border:1px solid rgba(255,193,7,0.35);border-radius:14px;padding:11px 12px;margin-bottom:10px;">
+                  <strong style="display:block;font-size:13.5px;">🎵 ${escapeHTML(s.title)} — ${escapeHTML(s.artist)}</strong>
+                  <small style="display:block;opacity:0.8;font-size:11.5px;margin-bottom:6px;">
+                    Simu: ${escapeHTML(s.uploaderPhone || '-')} • Passcode: <strong>${escapeHTML(s.passcodeUsed || '-')}</strong>
+                  </small>
+                  ${objUrl ? `<audio controls preload="none" src="${objUrl}" style="width:100%;height:34px;margin-bottom:8px;"></audio>` : ''}
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" data-approve-song="${escapeHTML(s.id)}" style="flex:1;background:#22c55e;color:#fff;border:none;border-radius:10px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;">✅ Idhinisha (Approve)</button>
+                    <button type="button" data-reject-song="${escapeHTML(s.id)}" style="flex:1;background:#ef4444;color:#fff;border:none;border-radius:10px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;">🗑️ Kataa / Futa</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<p style="opacity:0.7;font-size:12.5px;">Hakuna wimbo unaosubiri ruhusa.</p>`;
+
+        pendingBox.querySelectorAll('[data-approve-song]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const s = pendingSongs.find(x => x.id === btn.dataset.approveSong);
+            if (!s) return;
+            s.status = 'approved';
+            await dbPutSong(s);
+            refreshMusicLibraryUI();
+          });
+        });
+
+        pendingBox.querySelectorAll('[data-reject-song]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Unataka kufuta wimbo huu?')) return;
+            await dbDeleteSong(btn.dataset.rejectSong);
+            refreshMusicLibraryUI();
+          });
+        });
+      }
+
+      const adminApprovedBox = document.getElementById('ml-admin-approved-list');
+      if (adminApprovedBox) {
+        adminApprovedBox.innerHTML = approvedSongs.length
+          ? approvedSongs.map(s => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:9px 11px;margin-bottom:8px;">
+                <div style="min-width:0;">
+                  <strong style="display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(s.title)}</strong>
+                  <small style="opacity:0.75;font-size:11.5px;">${escapeHTML(s.artist)}</small>
+                </div>
+                <button type="button" data-delete-approved="${escapeHTML(s.id)}" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Futa</button>
+              </div>
+            `).join('')
+          : `<p style="opacity:0.7;font-size:12.5px;">Hakuna nyimbo zilizoidhinishwa bado.</p>`;
+
+        adminApprovedBox.querySelectorAll('[data-delete-approved]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Unataka kufuta wimbo huu kutoka SHAIMA Music Library?')) return;
+            await dbDeleteSong(btn.dataset.deleteApproved);
+            refreshMusicLibraryUI();
+          });
+        });
+      }
     }
 
-    function openShaimaPageDashboard() {
-      if (!canAccessShaimaDashboard()) return;
-      // Ficha modal ya zamani ya kuchanganya ikiwa ipo
-      const oldModal = document.getElementById('shaima-official-ad-modal');
-      if (oldModal) {
-        oldModal.hidden = true;
-        oldModal.style.display = 'none';
-      }
-      const modal = ensureShaimaPageDashboardModal();
-      refreshShaimaPageDashboard();
+    function openMusicLibraryModal(mode = 'library') {
+      mlTargetMode = mode;
+      const modal = ensureMusicLibraryModal();
       modal.hidden = false;
       modal.style.display = 'flex';
+      refreshMusicLibraryUI();
     }
 
-    function syncDashboardTriggerButton() {
-      const allowed = canAccessShaimaDashboard();
-      const oldBtn = document.getElementById('shaima-post-official-ad-btn');
-      if (oldBtn) {
-        oldBtn.textContent = '📄 Shaima Page';
-        oldBtn.style.display = allowed ? 'inline-flex' : 'none';
-        oldBtn.hidden = !allowed;
+    window.openShaimaMusicModal = openMusicLibraryModal;
+
+    function injectMusicLibraryButtons() {
+      const homeRow = document.querySelector('.composer-actions');
+      if (homeRow && !document.getElementById('btn-open-music-library')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btn-open-music-library';
+        btn.className = 'ghost-btn';
+        btn.innerHTML = '🎵 Muziki';
+        btn.addEventListener('click', () => openMusicLibraryModal('library'));
+        homeRow.appendChild(btn);
       }
 
-      // Ondoa mabango mengi yaliyokuwa yakijaza feed ili feed ibaki safi
-      const forcedContainer = document.getElementById('shaima-forced-ads-container');
-      if (forcedContainer) {
-        forcedContainer.style.display = 'none';
+      const modalRow = document.getElementById('modal-pick-reel')?.parentElement;
+      if (modalRow && !document.getElementById('modal-open-music-library')) {
+        const mBtn = document.createElement('button');
+        mBtn.type = 'button';
+        mBtn.id = 'modal-open-music-library';
+        mBtn.className = 'ghost-btn';
+        mBtn.innerHTML = '🎵 Muziki';
+        mBtn.addEventListener('click', () => openMusicLibraryModal('library'));
+        modalRow.appendChild(mBtn);
+      }
+
+      const menuAnchor = document.getElementById('quick-create-page')?.parentElement;
+      if (menuAnchor && !document.getElementById('menu-open-music-library')) {
+        const sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.id = 'menu-open-music-library';
+        sBtn.className = 'shaima-page-shortcut-chip';
+        sBtn.style.marginTop = '8px';
+        sBtn.innerHTML = '<span>🎵</span><span>SHAIMA Music Library & Artist Upload</span>';
+        sBtn.addEventListener('click', () => {
+          closeAllSheets();
+          openMusicLibraryModal('library');
+        });
+        menuAnchor.appendChild(sBtn);
       }
     }
 
-    document.addEventListener('click', (e) => {
-      const trigger = e.target.closest('#shaima-post-official-ad-btn');
-      if (trigger) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (canAccessShaimaDashboard()) {
-          openShaimaPageDashboard();
-        }
-        return;
-      }
-      setTimeout(syncDashboardTriggerButton, 60);
-    }, true);
-
-    syncDashboardTriggerButton();
+    injectMusicLibraryButtons();
   })();
 
   // =========================================================================
-  // ANZISHA APP
+  // 17. KUFUNGUA APP (SESSION CHECK)
   // =========================================================================
-  const validActiveUser = activeUser && activeUser.id
-    ? usersList.find(u => u.id === activeUser.id && isValidPhoneNumber(normalizePhone(u.phone || u.contact)))
-    : null;
+  const isLoggedIn = localStorage.getItem('shaima_session_logged_in') === 'true';
 
-  if (validActiveUser && localStorage.getItem('shaima_session_logged_in') === 'true') {
-    enterAppAsUser(validActiveUser);
+  if (isLoggedIn && activeUser && activeUser.id) {
+    const validUser = usersList.find(u => u.id === activeUser.id) || activeUser;
+    enterAppAsUser(validUser);
   } else {
-    localStorage.setItem('shaima_session_logged_in', 'false');
-    localStorage.removeItem('shaima_active_user');
     showAuthScreen('login');
   }
+
+  switchPage('page-home');
 });
-
 // =========================================================================
-// 16. SPLASH SCREEN
-// =========================================================================
-function hideSplashScreen() {
-  const splash = document.getElementById('splash-screen');
-  if (!splash || splash.dataset.hidden === 'true') return;
-  splash.dataset.hidden = 'true';
-
-  splash.classList.add('splash-hide');
-  setTimeout(() => {
-    splash.style.display = 'none';
-  }, 380);
-}
-
-window.addEventListener('load', () => {
-  setTimeout(hideSplashScreen, 1200);
-});
-
-// =========================================================================
-// 17. PROFILE AVATAR CLICK
+// KITUFE CHA SPIKA (MUTE / UNMUTE) KWENYE POST ZENYE AUDIO
 // =========================================================================
 (function () {
-  function openProfilePage() {
-    const profilePage =
-      document.getElementById('page-profile') ||
-      document.querySelector("[id*='profile'].page, [data-page='profile']");
+  function attachSpeakerButtons() {
+    const audios = document.querySelectorAll('.feed-list audio');
+    audios.forEach(audio => {
+      const parent = audio.parentElement;
+      if (!parent || parent.querySelector('.shaima-speaker-toggle')) return;
 
-    if (profilePage) {
-      document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
-      profilePage.classList.add('active');
-      profilePage.style.display = '';
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return true;
-    }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shaima-speaker-toggle';
+      btn.textContent = audio.muted ? '🔇' : '🔊';
+      btn.style.cssText =
+        'margin-top:6px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.85);color:#fff;font-size:13px;cursor:pointer;';
 
-    const navProfile = document.querySelector("[data-page='profile'], [data-target='page-profile'], #nav-profile, [href*='profile']");
-    if (navProfile) {
-      navProfile.click();
-      return true;
-    }
-    return false;
+      btn.addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        btn.textContent = audio.muted ? '🔇' : '🔊';
+      });
+
+      parent.appendChild(btn);
+    });
   }
 
-  function extractTargetUserFromEl(el) {
-    if (!el) return null;
-    const card = el.closest('article, .post, .post-card, .feed-card, .story-item, .status-item, [data-user], [data-author], [data-uid]');
-    const nameEl = card ? card.querySelector('.author, .post-author, .user-name, .username, .name, h3, h4, strong, a') : null;
-
-    const uid =
-      el.getAttribute('data-uid') ||
-      el.getAttribute('data-user-id') ||
-      (card && (card.getAttribute('data-uid') || card.getAttribute('data-user-id'))) ||
-      '';
-
-    const author =
-      el.getAttribute('data-author') ||
-      el.getAttribute('data-user') ||
-      (card && (card.getAttribute('data-author') || card.getAttribute('data-user'))) ||
-      (nameEl && nameEl.textContent ? nameEl.textContent.trim() : '') ||
-      '';
-
-    if (!uid && !author) return null;
-    return { id: uid, name: author };
-  }
-
-  document.addEventListener('click', function (e) {
-    const target = e.target;
-    if (!target) return;
-    if (target.closest("nav, footer, .bottom-nav, .tabbar, button[aria-label*='kamera' i], button[aria-label*='camera' i], [id*='camera'], [id*='add-story']")) {
-      return;
-    }
-
-    const hit = target.closest("img, .avatar, .av, .user-av, .post-av, .story-avatar, .story-ring img, .profile-avatar, .fb-pro-avatar, [class*='avatar'], [class*='av-']");
-    if (!hit || (hit.textContent && hit.textContent.trim() === '+')) return;
-
-    const person = extractTargetUserFromEl(hit);
-    if (person && typeof window.openUserProfile === 'function') {
-      e.preventDefault();
-      window.openUserProfile(person.name || person.id);
-      return;
-    }
-    if (typeof window.showProfile === 'function') {
-      e.preventDefault();
-      window.showProfile(person);
-      return;
-    }
-    openProfilePage();
-  });
+  document.addEventListener('click', () => setTimeout(attachSpeakerButtons, 150), true);
+  setInterval(attachSpeakerButtons, 1200);
 })();
-  // =========================================================================
-  // 15C. MINYA PICHA AU JINA KUINGIA KWENYE AKAUNTI YA MTU MWINGINE
-  // =========================================================================
-  function findOwnerKeyFromElement(el) {
-    if (!el) return '';
+// =========================================================================
+// ADMIN MODERATION: FUTA PICHA AU POST YOYOTE KWA SASA (BILA PIN)
+// =========================================================================
+(function () {
+  const PANEL_ID = 'shaima-admin-feed-moderator';
 
-    const directKey =
-      el.dataset.uid ||
-      el.dataset.userId ||
-      el.dataset.ownerId ||
-      el.dataset.author ||
-      el.dataset.user ||
-      '';
-    if (directKey) return String(directKey).trim();
-
-    const postCard = el.closest('.vibe-post[data-post-id]');
-    if (postCard) {
-      const postObj = savedPosts.find(p => p.id === postCard.dataset.postId);
-      if (postObj) {
-        return String(postObj.ownerId || postObj.author || '').trim();
+  function removePostFromStorage(postText) {
+    try {
+      const cleanSnippet = (postText || '').trim().slice(0, 60);
+      if (!cleanSnippet) return;
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const low = key.toLowerCase();
+        if (!low.includes('post') && !low.includes('feed')) continue;
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const filtered = parsed.filter(item => {
+            const blob = JSON.stringify(item || {});
+            return !blob.includes(cleanSnippet);
+          });
+          localStorage.setItem(key, JSON.stringify(filtered));
+        }
       }
-      const authorText = postCard.querySelector('.author-info strong')?.textContent || '';
-      const cleanedName = authorText.replace(/✔/g, '').trim();
-      if (cleanedName) return cleanedName;
-    }
-
-    const container = el.closest('article, .thread-row, .fl-open-person, .comment-bubble, [data-user], [data-author], [data-uid]');
-    if (container) {
-      const cKey =
-        container.dataset.uid ||
-        container.dataset.userId ||
-        container.dataset.ownerId ||
-        container.dataset.author ||
-        container.dataset.user ||
-        '';
-      if (cKey) return String(cKey).trim();
-
-      const strongEl = container.querySelector('strong, .thread-title, .author-info strong');
-      if (strongEl && strongEl.textContent) {
-        const raw = strongEl.textContent.replace(/✔/g, '').trim();
-        if (raw && !raw.endsWith(':')) return raw;
-      }
-    }
-
-    return '';
+    } catch (_) {}
   }
 
-  document.addEventListener('click', (e) => {
-    const target = e.target;
-    if (!target) return;
+  function renderAdminFeedModerator() {
+    const adminPanel = document.getElementById('ml-panel-admin');
+    if (!adminPanel) return;
 
-    // Usiingilie vitufe vya kamera, kutuma, kufunga, au menu ya chini
-    if (target.closest('button, input, textarea, select, form, video, nav, footer, .bottom-nav, [id*="camera"], [id*="add-story"]')) {
+    // Hakikisha panel inaonekana hata kama gate/workspace ya zamani imefichwa
+    const gate = document.getElementById('shaima-admin-gate');
+    const workspace = document.getElementById('shaima-admin-workspace');
+    if (gate) gate.hidden = true;
+    if (workspace) workspace.hidden = false;
+
+    let box = document.getElementById(PANEL_ID);
+    if (!box) {
+      box = document.createElement('div');
+      box.id = PANEL_ID;
+      box.style.cssText =
+        'margin-top:12px;display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow-y:auto;padding-right:2px;';
+      adminPanel.appendChild(box);
+    }
+
+    const feedList = document.getElementById('feed-list') || document.querySelector('.feed-list');
+    const posts = feedList ? Array.from(feedList.children) : [];
+
+    box.innerHTML = '';
+
+    const head = document.createElement('div');
+    head.style.cssText =
+      'display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:#e2e8f0;';
+    head.textContent = 'Machapisho Kwenye Feed (' + posts.length + ')';
+    box.appendChild(head);
+
+    if (!posts.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText =
+        'padding:14px;border-radius:12px;background:rgba(255,255,255,0.05);font-size:12px;color:#94a3b8;';
+      empty.textContent = 'Hakuna machapisho yoyote kwenye feed kwa sasa.';
+      box.appendChild(empty);
       return;
     }
 
-    // Usiingilie picha kubwa ya chapisho iliyopakiwa (hiyo ina-open fullscreen photo viewer)
-    if (target.closest('.post-uploaded-img, .fb-pro-cover-img, .fb-pro-avatar-inner img')) {
-      return;
-    }
+    posts.forEach((post, idx) => {
+      const card = document.createElement('div');
+      card.style.cssText =
+        'padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);display:flex;flex-direction:column;gap:8px;';
 
-    const clickedProfileTrigger = target.closest(
-      '.mini-avatar, .author-info, .author-info strong, .thread-avatar, .thread-title, .note-avatar, .note-label, [data-open-user]'
-    );
+      const label = document.createElement('div');
+      label.style.cssText = 'font-size:12px;color:#f8fafc;word-break:break-word;';
+      const rawText = (post.innerText || '').replace(/\s+/g, ' ').trim();
+      label.textContent = (idx + 1) + '. ' + (rawText.slice(0, 95) || 'Chapisho');
 
-    if (!clickedProfileTrigger) return;
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
 
-    const ownerKey = findOwnerKeyFromElement(clickedProfileTrigger);
-    if (!ownerKey) return;
+      const delImgBtn = document.createElement('button');
+      delImgBtn.type = 'button';
+      delImgBtn.textContent = '🖼️ Futa Picha';
+      delImgBtn.style.cssText =
+        'padding:6px 10px;border-radius:8px;border:1px solid rgba(251,191,36,0.4);background:rgba(251,191,36,0.14);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;';
 
-    // Kama ni akaunti yako mwenyewe, fungua profile yako
-    const isSelf =
-      ownerKey === savedProfile?.id ||
-      ownerKey.toLowerCase() === (savedProfile?.name || '').trim().toLowerCase() ||
-      ownerKey.toLowerCase() === (savedProfile?.handle || '').trim().toLowerCase();
+      delImgBtn.addEventListener('click', () => {
+        post.querySelectorAll('img, video, .media-preview-box').forEach(el => el.remove());
+        renderAdminFeedModerator();
+      });
 
-    e.stopPropagation();
-    if (isSelf) {
-      switchPage('page-profile');
-      if (typeof injectFollowBarIntoOwnProfile === 'function') {
-        injectFollowBarIntoOwnProfile();
-      }
-      return;
-    }
+      const delPostBtn = document.createElement('button');
+      delPostBtn.type = 'button';
+      delPostBtn.textContent = '🗑️ Futa Post';
+      delPostBtn.style.cssText =
+        'padding:6px 10px;border-radius:8px;border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.18);color:#fda4af;font-size:11.5px;font-weight:700;cursor:pointer;';
 
-    if (typeof window.openUserProfile === 'function') {
-      window.openUserProfile(ownerKey);
+      delPostBtn.addEventListener('click', () => {
+        removePostFromStorage(rawText);
+        post.remove();
+        renderAdminFeedModerator();
+      });
+
+      actions.appendChild(delImgBtn);
+      actions.appendChild(delPostBtn);
+      card.appendChild(label);
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const tab = e.target && e.target.closest ? e.target.closest('[data-ml-tab="admin"]') : null;
+    if (tab) {
+      setTimeout(renderAdminFeedModerator, 80);
     }
   }, true);
 
-// =========================================================================
-// 18. FULLSCREEN PHOTO EDITOR + MUSIC PICKER ON IMAGE SELECT
-// =========================================================================
-(function () {
-  const fsState = {
-    imgSrc: '',
-    zoom: 1,
-    filter: 'none',
-    stickers: [],
-    musicTitle: '',
-    audioUrl: ''
-  };
-
-  function el(id) {
-    return document.getElementById(id);
-  }
-
-  function drawFsCanvas() {
-    const canvas = el('shaima-fs-canvas');
-    const layer = el('shaima-fs-overlays');
-    if (!canvas || !layer || !fsState.imgSrc) return;
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function () {
-      const maxSide = 900;
-      const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
-      const w = Math.max(1, Math.round(img.width * ratio));
-      const h = Math.max(1, Math.round(img.height * ratio));
-
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, w, h);
-
-      ctx.save();
-      ctx.filter = fsState.filter || 'none';
-      const sw = img.width / fsState.zoom;
-      const sh = img.height / fsState.zoom;
-      const sx = (img.width - sw) / 2;
-      const sy = (img.height - sh) / 2;
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-      ctx.restore();
-
-      layer.innerHTML = '';
-      fsState.stickers.forEach((st) => {
-        const node = document.createElement('div');
-        node.className = 'shaima-fs-sticker';
-        node.style.left = st.x + '%';
-        node.style.top = st.y + '%';
-        node.textContent = st.emoji;
-        layer.appendChild(node);
-      });
-    };
-    img.src = fsState.imgSrc;
-  }
-
-  function openFullscreenWithImage(dataUrl) {
-    const screen = el('shaima-fs-post');
-    if (!screen) return;
-    fsState.imgSrc = dataUrl;
-    fsState.zoom = 1;
-    fsState.filter = 'none';
-    fsState.stickers = [];
-
-    const range = el('shaima-fs-crop-range');
-    if (range) range.value = '1';
-    document.querySelectorAll('.fs-filter-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
-
-    screen.hidden = false;
-    drawFsCanvas();
-  }
-
-  function closeFullscreen() {
-    const screen = el('shaima-fs-post');
-    if (screen) screen.hidden = true;
-  }
-
-  function publishFullscreenPost() {
-    const captionEl = el('shaima-fs-caption');
-    const canvas = el('shaima-fs-canvas');
-    const caption = captionEl ? captionEl.value.trim() : '';
-
-    let finalImg = fsState.imgSrc;
-    if (canvas && canvas.width > 0) {
-      const out = document.createElement('canvas');
-      out.width = canvas.width;
-      out.height = canvas.height;
-      const octx = out.getContext('2d');
-      octx.drawImage(canvas, 0, 0);
-      fsState.stickers.forEach((st) => {
-        octx.font = '42px sans-serif';
-        octx.textAlign = 'center';
-        octx.textBaseline = 'middle';
-        octx.fillText(st.emoji, (canvas.width * st.x) / 100, (canvas.height * st.y) / 100);
-      });
-      try {
-        finalImg = out.toDataURL('image/jpeg', 0.86);
-      } catch (_) {}
+  setInterval(() => {
+    const adminPanel = document.getElementById('ml-panel-admin');
+    if (adminPanel && !adminPanel.hidden) {
+      renderAdminFeedModerator();
     }
-
-    try {
-      const raw = localStorage.getItem('shaima_posts') || '[]';
-      const list = JSON.parse(raw);
-      const uRaw = localStorage.getItem('shaima_active_user') || localStorage.getItem('shaima_profile');
-      const user = uRaw ? JSON.parse(uRaw) : null;
-      const author = (user && (user.name || user.displayName)) || 'Trust Music Baby';
-
-      const musicTag = fsState.musicTitle ? ` • 🎵 ${fsState.musicTitle}` : '';
-      list.unshift({
-        id: 'post_' + Date.now(),
-        ownerId: user?.id || '',
-        author: author,
-        text: (caption || 'Chapisho la picha') + musicTag,
-        image: finalImg,
-        music: fsState.musicTitle || '',
-        audio: fsState.audioUrl || '',
-        time: 'Sasa hivi',
-        likes: 0,
-        views: 0,
-        liked: false,
-        comments: []
-      });
-      localStorage.setItem('shaima_posts', JSON.stringify(list.slice(0, 100)));
-    } catch (_) {}
-
-    if (captionEl) captionEl.value = '';
-    fsState.musicTitle = '';
-    fsState.audioUrl = '';
-    const label = el('shaima-fs-music-label');
-    if (label) label.textContent = 'Chagua Wimbo (Wasanii)';
-    closeFullscreen();
-    window.dispatchEvent(new CustomEvent('shaima:posts-updated'));
-  }
-
-  document.addEventListener('change', function (e) {
-    const target = e.target;
-    if (!target) return;
-
-    if (target.type === 'file' && target.id !== 'shaima-fs-audio-file' && target.id !== 'shaima-audio-upload-input') {
-      const file = target.files && target.files[0];
-      if (file && file.type && file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          openFullscreenWithImage(ev.target.result);
-        };
-        reader.readAsDataURL(file);
-      }
-      return;
-    }
-
-    if (target.id === 'shaima-fs-crop-range') {
-      fsState.zoom = parseFloat(target.value) || 1;
-      drawFsCanvas();
-      return;
-    }
-
-    if (target.id === 'shaima-fs-music-select') {
-      fsState.musicTitle = target.value || '';
-      const label = el('shaima-fs-music-label');
-      if (label) {
-        label.textContent = fsState.musicTitle ? fsState.musicTitle : 'Chagua Wimbo (Wasanii)';
-      }
-      return;
-    }
-
-    if (target.id === 'shaima-fs-audio-file') {
-      const audioFile = target.files && target.files[0];
-      if (audioFile) {
-        fsState.musicTitle = audioFile.name.replace(/\.[^/.]+$/, '');
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          fsState.audioUrl = ev.target.result;
-          const label = el('shaima-fs-music-label');
-          if (label) label.textContent = '🎵 ' + fsState.musicTitle;
-        };
-        reader.readAsDataURL(audioFile);
-      }
-    }
-  });
-
-  document.addEventListener('click', function (e) {
-    const t = e.target;
-    if (t.closest('#shaima-fs-close')) return closeFullscreen();
-    if (t.closest('#shaima-fs-publish')) return publishFullscreenPost();
-
-    const toolBtn = t.closest('[data-fs-tool]');
-    if (toolBtn) {
-      const tool = toolBtn.getAttribute('data-fs-tool');
-      ['crop', 'sticker', 'filter'].forEach((name) => {
-        const p = el('shaima-fs-tool-' + name);
-        if (p) p.hidden = name === tool ? !p.hidden : true;
-      });
-      return;
-    }
-
-    const stBtn = t.closest('.fs-sticker-btn');
-    if (stBtn) {
-      fsState.stickers.push({
-        emoji: stBtn.textContent.trim(),
-        x: 25 + Math.round(Math.random() * 50),
-        y: 25 + Math.round(Math.random() * 50)
-      });
-      drawFsCanvas();
-      return;
-    }
-
-    const flBtn = t.closest('.fs-filter-btn');
-    if (flBtn) {
-      document.querySelectorAll('.fs-filter-btn').forEach((b) => b.classList.remove('active'));
-      flBtn.classList.add('active');
-      fsState.filter = flBtn.getAttribute('data-filter') || 'none';
-      drawFsCanvas();
-    }
-  });
-})();
-
-// =========================================================================
-// 19. UNIFIED SHAIMA MUSIC LIBRARY, ARTIST UPLOAD & ADMIN PANEL (FIXED)
-// =========================================================================
-(function () {
-  const LIB_KEY = 'shaima_music_library';
-  const CODES_KEY = 'shaima_approved_artist_codes';
-  const PRICE_KEY = 'shaima_song_post_price';
-  const PIN_KEY = 'shaima_admin_pin';
-  const OWNER_KEY = 'shaima_owner_unlocked';
-  const USED_TX_KEY = 'shaima_used_tx_ids';
-
-  const DEFAULT_PIN = '7788';
-  const MASTER_PINS = ['7788', '2025', '000123456789'];
-  const DEFAULT_PRICE = 'TZS 5,000';
-
-  let pickedAudioData = '';
-  let pickedAudioTitle = '';
-  let pickedAudioFileName = '';
-  let currentAudioPlayer = null;
-  let cardTapCount = 0;
-  let cardTapTimer = null;
-
-  function g(id) {
-    return document.getElementById(id);
-  }
-
-  function esc(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function getSavedPin() {
-    try {
-      const p = (localStorage.getItem(PIN_KEY) || '').trim();
-      return p || DEFAULT_PIN;
-    } catch (_) {
-      return DEFAULT_PIN;
-    }
-  }
-
-  function checkPinValid(inputPin) {
-    const clean = String(inputPin || '').trim();
-    if (!clean) return false;
-    const saved = getSavedPin();
-    return clean === saved || MASTER_PINS.includes(clean);
-  }
-
-  function getSavedPrice() {
-    try {
-      const v = (localStorage.getItem(PRICE_KEY) || '').trim();
-      return v || DEFAULT_PRICE;
-    } catch (_) {
-      return DEFAULT_PRICE;
-    }
-  }
-
-  function formatExactPrice(raw) {
-    const s = String(raw || '').trim();
-    if (!s) return '';
-    if (/^\d+$/.test(s)) {
-      return 'TZS ' + Number(s).toLocaleString('en-US');
-    }
-    return s;
-  }
-
-  function getCodes() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(CODES_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length > 0) return saved;
-    } catch (_) {}
-    const def = ['SHAIMA2026', 'TRUSTMUSIC', 'CHIMALA'];
-    try { localStorage.setItem(CODES_KEY, JSON.stringify(def)); } catch (_) {}
-    return def;
-  }
-
-  function saveCodes(list) {
-    try { localStorage.setItem(CODES_KEY, JSON.stringify(list)); } catch (_) {}
-  }
-
-  function getSongs() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LIB_KEY) || 'null');
-      if (Array.isArray(saved)) return saved;
-    } catch (_) {}
-    const starter = [
-      {
-        id: 'trk_1',
-        title: 'Vibe La Leo',
-        artist: 'Trust Music Baby',
-        audioUrl: '',
-        approved: true,
-        txId: 'SYSTEM-DEFAULT'
-      },
-      {
-        id: 'trk_2',
-        title: 'Usiku Wa Shaima',
-        artist: 'Chimala Beats',
-        audioUrl: '',
-        approved: true,
-        txId: 'SYSTEM-DEFAULT'
-      }
-    ];
-    try { localStorage.setItem(LIB_KEY, JSON.stringify(starter)); } catch (_) {}
-    return starter;
-  }
-
-  function saveSongs(list) {
-    try { localStorage.setItem(LIB_KEY, JSON.stringify(list)); } catch (_) {}
-    syncAllMusicUI();
-  }
-
-  function getUsedTx() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(USED_TX_KEY) || '[]');
-      return Array.isArray(arr) ? arr : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveUsedTx(list) {
-    try { localStorage.setItem(USED_TX_KEY, JSON.stringify(list)); } catch (_) {}
-  }
-
-  function syncPriceLabels() {
-    const p = getSavedPrice();
-    ['shaima-song-price-display', 'shaima-admin-current-price', 'shaima-sd-price-lbl'].forEach((id) => {
-      const node = g(id);
-      if (node) node.textContent = p;
-    });
-  }
-
-  function syncPostMusicDropdown() {
-    const sel = g('shaima-fs-music-select');
-    if (!sel) return;
-    const songs = getSongs().filter((s) => s && s.approved === true);
-    const prev = sel.value;
-    sel.innerHTML = `<option value="">-- Chagua wimbo kwenye Library --</option>`;
-    songs.forEach((s) => {
-      const label = `${s.artist} - ${s.title}`;
-      const opt = document.createElement('option');
-      opt.value = label;
-      opt.dataset.audio = s.audioUrl || '';
-      opt.textContent = `🎵 ${label}`;
-      sel.appendChild(opt);
-    });
-    if (prev) sel.value = prev;
-  }
-
-  function playPreview(song) {
-    if (currentAudioPlayer) {
-      currentAudioPlayer.pause();
-      currentAudioPlayer = null;
-    }
-    if (!song || !song.audioUrl) return;
-    currentAudioPlayer = new Audio(song.audioUrl);
-    currentAudioPlayer.play().catch(() => {});
-  }
-
-  function renderLibrary(filterText) {
-    const listEl = g('shaima-ml-list');
-    if (!listEl) return;
-    const q = (filterText || '').trim().toLowerCase();
-    const songs = getSongs().filter((s) => {
-      if (!s || !s.approved) return false;
-      if (!q) return true;
-      return (s.title || '').toLowerCase().includes(q) || (s.artist || '').toLowerCase().includes(q);
-    });
-
-    if (!songs.length) {
-      listEl.innerHTML = `<div class="shaima-ml-sub">Hakuna wimbo uliopatikana.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = songs
-      .map((s) => `
-        <div class="shaima-song-row">
-          <div>
-            <div class="shaima-song-title">🎵 ${esc(s.title)}</div>
-            <div class="shaima-song-artist">${esc(s.artist)} • ${s.audioUrl ? 'Audio Ready' : 'Catalog Track'}</div>
-          </div>
-          <div class="shaima-song-actions">
-            ${s.audioUrl ? `<button type="button" class="shaima-mini-btn" data-play-id="${esc(s.id)}">▶ Sikiliza</button>` : ''}
-            <button type="button" class="shaima-mini-btn" data-use-song="${esc(s.artist + ' - ' + s.title)}">Tumia</button>
-          </div>
-        </div>
-      `)
-      .join('');
-  }
-
-  function makeDemoToneDataUrl() {
-    const sampleRate = 8000;
-    const seconds = 2.0;
-    const numSamples = Math.floor(sampleRate * seconds);
-    const buffer = new ArrayBuffer(44 + numSamples * 2);
-    const view = new DataView(buffer);
-
-    function writeStr(offset, str) {
-      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-    }
-
-    writeStr(0, 'RIFF');
-    view.setUint32(4, 36 + numSamples * 2, true);
-    writeStr(8, 'WAVE');
-    writeStr(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, 'data');
-    view.setUint32(40, numSamples * 2, true);
-
-    for (let i = 0; i < numSamples; i++) {
-      const t = i / sampleRate;
-      const freq = i % 2000 < 1000 ? 440 : 587.33;
-      const env = Math.min(1, (numSamples - i) / 2000);
-      const val = Math.sin(2 * Math.PI * freq * t) * 0.25 * env;
-      view.setInt16(44 + i * 2, val * 32767, true);
-    }
-
-    let binary = '';
-    const bytes = new Uint8Array(buffer);
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return 'data:audio/wav;base64,' + btoa(binary);
-  }
-
-  function ensureAdminPanelStructure() {
-    const panel = g('ml-panel-admin');
-    if (!panel) return null;
-
-    if (!g('shaima-admin-gate') || !g('shaima-admin-workspace')) {
-      panel.innerHTML = `
-        <div id="shaima-admin-gate">
-          <div class="shaima-ml-notice">Ingiza <strong>Admin PIN</strong> yako ili kuona miamala, faili za audio, na kudhibiti nyimbo.</div>
-          <input type="password" id="shaima-admin-pin-input" class="shaima-ml-input" placeholder="Weka Admin PIN (mf. 7788)">
-          <button type="button" id="shaima-admin-unlock-btn" class="shaima-ml-primary">Fungua Admin Panel</button>
-          <div id="shaima-admin-pin-msg" class="shaima-ml-feedback"></div>
-        </div>
-        <div id="shaima-admin-workspace" hidden>
-          <div class="shaima-ml-paybox" style="margin-bottom:10px;">
-            <div class="shaima-ml-pay-title">🛡️ Eneo la Admin — Miamala &amp; Nyimbo (Airtel 0786 494 798)</div>
-            <div class="shaima-ml-sub" style="margin:2px 0 8px;">Bei ya sasa ya wimbo: <strong id="shaima-admin-current-price">${esc(getSavedPrice())}</strong></div>
-            <div style="display:flex;gap:8px;margin-bottom:8px;">
-              <input type="text" id="shaima-new-song-price" class="shaima-ml-input" placeholder="Bei mpya (mf. 5000)" style="margin:0;">
-              <button type="button" id="shaima-save-song-price-btn" class="shaima-mini-btn">Hifadhi Bei</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="shaima-add-demo-track-btn" class="shaima-mini-btn">🎧 Jaribu Wimbo wa Mfano</button>
-              <button type="button" id="shaima-open-full-dash-btn" class="shaima-mini-btn">📊 Dashboard Kamili</button>
-            </div>
-          </div>
-          <div id="shaima-admin-songs-list" class="shaima-ml-list"></div>
-          <div class="shaima-ml-paybox" style="margin-top:12px;">
-            <div class="shaima-ml-pay-title">🔐 Badilisha Admin PIN / Password</div>
-            <input type="password" id="shaima-current-admin-pin" class="shaima-ml-input" placeholder="PIN ya sasa">
-            <input type="password" id="shaima-new-admin-pin" class="shaima-ml-input" placeholder="PIN mpya">
-            <input type="password" id="shaima-confirm-admin-pin" class="shaima-ml-input" placeholder="Rudia PIN mpya">
-            <button type="button" id="shaima-save-admin-pin-btn" class="shaima-ml-primary">Hifadhi PIN Mpya</button>
-            <div id="shaima-change-pin-msg" class="shaima-ml-feedback"></div>
-          </div>
-        </div>
-      `;
-    }
-    return panel;
-  }
-
-  function renderAdminSongsList() {
-    const adminList = g('shaima-admin-songs-list');
-    if (!adminList) return;
-
-    const songs = getSongs();
-    if (!songs.length) {
-      adminList.innerHTML = `<div class="shaima-ml-sub">Hakuna nyimbo zilizotumwa bado.</div>`;
-      return;
-    }
-
-    adminList.innerHTML = songs
-      .map((s) => {
-        const statusText = s.approved ? '✅ Imeidhinishwa' : '⏳ Inasubiri Uthibitisho';
-        const txText = s.txId ? esc(s.txId) : 'Haijawekwa';
-        const audioHtml = s.audioUrl
-          ? `<div style="margin-top:8px;"><audio controls preload="metadata" src="${s.audioUrl}" style="width:100%;height:34px;"></audio></div>`
-          : '';
-
-        return `
-          <div class="shaima-song-row" style="flex-direction:column;align-items:stretch;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-              <div style="min-width:0;flex:1;">
-                <div class="shaima-song-title">🎵 ${esc(s.title || 'Wimbo')} — <span class="shaima-ml-sub">${statusText}</span></div>
-                <div class="shaima-song-artist">Msanii: ${esc(s.artist || 'Msanii')}</div>
-                <div class="shaima-ml-sub" style="margin:4px 0 0;color:#86efac;">🧾 Muamala ID: <strong>${txText}</strong></div>
-              </div>
-              <div class="shaima-song-actions">
-                <button type="button" class="shaima-mini-btn" data-adm-approve="${esc(s.id)}">
-                  ${s.approved ? 'Ficha' : 'Idhinisha'}
-                </button>
-                <button type="button" class="shaima-mini-btn warn" data-adm-delete="${esc(s.id)}">Futa</button>
-              </div>
-            </div>
-            ${audioHtml}
-          </div>
-        `;
-      })
-      .join('');
-  }
-
-  function unlockAdminWorkspace() {
-    ensureAdminPanelStructure();
-    try {
-      sessionStorage.setItem('shaima_admin_ok', '1');
-      localStorage.setItem(OWNER_KEY, '1');
-    } catch (_) {}
-
-    const gate = g('shaima-admin-gate');
-    const work = g('shaima-admin-workspace');
-    const msg = g('shaima-admin-pin-msg');
-
-    if (msg) msg.textContent = '';
-    if (gate) {
-      gate.hidden = true;
-      gate.style.display = 'none';
-    }
-    if (work) {
-      work.hidden = false;
-      work.style.display = 'block';
-    }
-    syncPriceLabels();
-    renderAdminSongsList();
-  }
-
-  function ensureStandaloneDashboard() {
-    if (g('shaima-standalone-dashboard')) return;
-
-    const wrap = document.createElement('div');
-    wrap.id = 'shaima-standalone-dashboard';
-    wrap.hidden = true;
-    wrap.style.cssText =
-      'position:fixed;inset:0;z-index:2147483647;background:rgba(2,6,23,0.92);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
-
-    wrap.innerHTML = `
-      <div style="width:100%;max-width:450px;max-height:88vh;overflow-y:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.3);border-radius:18px;padding:16px;box-sizing:border-box;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
-          <div>
-            <div style="font-weight:700;font-size:16px;">🛡️ SHAIMA Admin Dashboard</div>
-            <div style="font-size:12px;color:#94a3b8;">Airtel Money: 0786 494 798 • Trust Music Baby</div>
-          </div>
-          <button type="button" id="shaima-sd-close" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer;">Funga</button>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
-          <div style="background:#1e293b;border-radius:12px;padding:10px;text-align:center;">
-            <div id="shaima-sd-total" style="font-size:17px;font-weight:700;color:#38bdf8;">0</div>
-            <div style="font-size:11px;color:#cbd5e1;">Nyimbo Zote</div>
-          </div>
-          <div style="background:#1e293b;border-radius:12px;padding:10px;text-align:center;">
-            <div id="shaima-sd-approved" style="font-size:17px;font-weight:700;color:#4ade80;">0</div>
-            <div style="font-size:11px;color:#cbd5e1;">Zimeidhinishwa</div>
-          </div>
-          <div style="background:#1e293b;border-radius:12px;padding:10px;text-align:center;">
-            <div id="shaima-sd-pending" style="font-size:17px;font-weight:700;color:#fbbf24;">0</div>
-            <div style="font-size:11px;color:#cbd5e1;">Zinasubiri</div>
-          </div>
-        </div>
-
-        <div style="background:#111827;border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:12px;margin-bottom:12px;">
-          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">💰 Bei ya Kupost Wimbo</div>
-          <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Bei ya sasa: <strong id="shaima-sd-price-lbl">${esc(getSavedPrice())}</strong></div>
-          <div style="display:flex;gap:8px;">
-            <input type="text" id="shaima-sd-price-inp" placeholder="Mf. 5000 au TZS 5,000" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;">
-            <button type="button" id="shaima-sd-price-btn" style="background:#2563eb;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;white-space:nowrap;">Hifadhi</button>
-          </div>
-        </div>
-
-        <div style="background:#111827;border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:12px;margin-bottom:12px;">
-          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">🎟️ Misimbo (Passcodes) ya Wasanii</div>
-          <div style="display:flex;gap:8px;margin-bottom:8px;">
-            <input type="text" id="shaima-sd-code-inp" placeholder="Mf. SHAIMA2026" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;">
-            <button type="button" id="shaima-sd-save-code" style="background:#2563eb;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer;">Ongeza</button>
-          </div>
-          <div id="shaima-sd-codes-list"></div>
-        </div>
-
-        <div style="background:#111827;border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:12px;margin-bottom:12px;">
-          <div style="font-weight:700;font-size:13px;margin-bottom:8px;">🎵 Nyimbo na Miamala</div>
-          <div id="shaima-sd-songs"></div>
-        </div>
-
-        <div style="background:#111827;border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:12px;">
-          <div style="font-weight:700;font-size:13px;margin-bottom:8px;">🔐 Badilisha Password / PIN ya Admin</div>
-          <input type="password" id="shaima-sd-curr-pin" placeholder="PIN ya sasa" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;">
-          <input type="password" id="shaima-sd-new-pin" placeholder="PIN mpya" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;">
-          <input type="password" id="shaima-sd-conf-pin" placeholder="Rudia PIN mpya" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;">
-          <button type="button" id="shaima-sd-pin-btn" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;">Hifadhi PIN Mpya</button>
-          <div id="shaima-sd-pin-msg" style="font-size:12px;margin-top:8px;"></div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(wrap);
-  }
-
-  function refreshStandaloneDashboard() {
-    ensureStandaloneDashboard();
-    syncPriceLabels();
-
-    const songs = getSongs();
-    const approved = songs.filter((s) => s && s.approved === true).length;
-    const pending = songs.length - approved;
-
-    if (g('shaima-sd-total')) g('shaima-sd-total').textContent = String(songs.length);
-    if (g('shaima-sd-approved')) g('shaima-sd-approved').textContent = String(approved);
-    if (g('shaima-sd-pending')) g('shaima-sd-pending').textContent = String(pending);
-
-    const codesBox = g('shaima-sd-codes-list');
-    if (codesBox) {
-      const codes = getCodes();
-      codesBox.innerHTML = codes
-        .map((c, idx) => `
-          <div style="display:flex;align-items:center;justify-content:space-between;background:#0f172a;border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:6px 10px;margin-top:6px;">
-            <strong style="color:#38bdf8;font-size:12.5px;">${esc(c)}</strong>
-            <button type="button" data-sd-del-code="${idx}" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;">Futa</button>
-          </div>
-        `)
-        .join('');
-    }
-
-    const listEl = g('shaima-sd-songs');
-    if (!listEl) return;
-
-    if (!songs.length) {
-      listEl.innerHTML = `<div style="font-size:12px;color:#94a3b8;">Hakuna nyimbo zilizotumwa bado.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = songs
-      .map((s) => {
-        const st = s.approved ? '✅ Imeidhinishwa' : '⏳ Inasubiri';
-        const audioHtml = s.audioUrl
-          ? `<div style="margin-top:6px;"><audio controls preload="metadata" src="${s.audioUrl}" style="width:100%;height:32px;"></audio></div>`
-          : '';
-        return `
-          <div style="background:#0f172a;border:1px solid rgba(148,163,184,0.18);border-radius:12px;padding:10px;margin-bottom:8px;">
-            <div style="font-weight:700;font-size:13px;">🎵 ${esc(s.title || 'Wimbo')} <span style="font-weight:400;font-size:11px;color:#cbd5e1;">(${st})</span></div>
-            <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Msanii: ${esc(s.artist || 'Msanii')}</div>
-            <div style="font-size:12px;color:#86efac;margin:4px 0 8px;">🧾 Muamala ID: <strong>${esc(s.txId || 'Hakuna ID')}</strong></div>
-            <div style="display:flex;gap:8px;">
-              <button type="button" data-adm-approve="${esc(s.id)}" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">${s.approved ? 'Ficha' : 'Idhinisha'}</button>
-              <button type="button" data-adm-delete="${esc(s.id)}" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">Futa</button>
-            </div>
-            ${audioHtml}
-          </div>
-        `;
-      })
-      .join('');
-  }
-
-  function openStandaloneDashboard() {
-    ensureStandaloneDashboard();
-    refreshStandaloneDashboard();
-    const wrap = g('shaima-standalone-dashboard');
-    if (wrap) {
-      wrap.hidden = false;
-      wrap.style.display = 'flex';
-    }
-  }
-
-  function promptPinAndOpenDashboard() {
-    const entered = prompt('Weka Admin PIN yako:');
-    if (entered === null) return;
-    if (checkPinValid(entered)) {
-      unlockAdminWorkspace();
-      openStandaloneDashboard();
-    } else {
-      alert('PIN si sahihi.');
-    }
-  }
-
-  function syncAllMusicUI() {
-    syncPriceLabels();
-    syncPostMusicDropdown();
-    renderLibrary(g('shaima-ml-search')?.value || '');
-    renderAdminSongsList();
-    if (g('shaima-standalone-dashboard') && !g('shaima-standalone-dashboard').hidden) {
-      refreshStandaloneDashboard();
-    }
-  }
-
-  function switchMusicModalTab(tabName) {
-    document.querySelectorAll('#shaima-music-modal .shaima-ml-tab').forEach((b) => {
-      b.classList.toggle('active', b.getAttribute('data-ml-tab') === tabName);
-    });
-    ['library', 'upload', 'admin'].forEach((key) => {
-      const panel = g('ml-panel-' + key);
-      if (panel) {
-        const show = key === tabName;
-        panel.hidden = !show;
-        panel.style.display = show ? 'block' : 'none';
-      }
-    });
-
-    if (tabName === 'admin') {
-      ensureAdminPanelStructure();
-      if (sessionStorage.getItem('shaima_admin_ok') === '1') {
-        unlockAdminWorkspace();
-      } else {
-        const gate = g('shaima-admin-gate');
-        const work = g('shaima-admin-workspace');
-        if (gate) { gate.hidden = false; gate.style.display = 'block'; }
-        if (work) { work.hidden = true; work.style.display = 'none'; }
-      }
-    }
-  }
-
-  function openMusicModal(tabName = 'library') {
-    const modal = g('shaima-music-modal');
-    if (!modal) return;
-    ensureAdminPanelStructure();
-    modal.hidden = false;
-    modal.style.display = 'flex';
-    syncAllMusicUI();
-    switchMusicModalTab(tabName);
-  }
-
-  document.addEventListener('change', function (e) {
-    const target = e.target;
-    if (!target) return;
-
-    if (target.id === 'shaima-audio-upload-input') {
-      const file = target.files && target.files[0];
-      if (!file) return;
-      pickedAudioFileName = file.name;
-      pickedAudioTitle = file.name.replace(/\.[^/.]+$/, '');
-      const nameOut = g('shaima-audio-picked-name');
-      if (nameOut) nameOut.textContent = '🎧 Imepakiwa: ' + file.name;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        pickedAudioData = ev.target.result || '';
-      };
-      reader.readAsDataURL(file);
-    }
-
-    if (target.id === 'shaima-ml-search') {
-      renderLibrary(target.value);
-    }
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target) {
-      if (e.target.id === 'shaima-admin-pin-input') {
-        e.preventDefault();
-        g('shaima-admin-unlock-btn')?.click();
-        return;
-      }
-      if (e.target.matches('#shaima-music-modal input')) {
-        const txt = String(e.target.value || '').trim().toLowerCase();
-        if (txt === 'shaima-admin') {
-          e.target.value = '';
-          promptPinAndOpenDashboard();
-        }
-      }
-    }
-  });
-
-  document.addEventListener('click', function (e) {
-    const t = e.target;
-    if (!t) return;
-
-    // 1. Fungua Music Library Modal
-    if (t.closest('#shaima-fs-music-btn')) {
-      e.preventDefault();
-      openMusicModal('library');
-      return;
-    }
-
-    // 2. Funga Music Library Modal
-    if (t.closest('#shaima-ml-close')) {
-      if (currentAudioPlayer) currentAudioPlayer.pause();
-      const modal = g('shaima-music-modal');
-      if (modal) {
-        modal.hidden = true;
-        modal.style.display = 'none';
-      }
-      return;
-    }
-
-    // 3. Copy namba ya malipo
-    const copyPayBtn = t.closest('#shaima-copy-pay-phone');
-    if (copyPayBtn) {
-      const phoneEl = g('shaima-pay-phone');
-      const num = phoneEl ? phoneEl.textContent.trim() : '0786 494 798';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(num).catch(() => {});
-      }
-      const old = copyPayBtn.textContent;
-      copyPayBtn.textContent = '✅ Imenakiliwa';
-      setTimeout(() => { copyPayBtn.textContent = old; }, 1500);
-      return;
-    }
-
-    // 4. Tabs za Music Modal (Library / Upload / Admin)
-    const tabBtn = t.closest('#shaima-music-modal [data-ml-tab]');
-    if (tabBtn) {
-      e.preventDefault();
-      switchMusicModalTab(tabBtn.getAttribute('data-ml-tab'));
-      return;
-    }
-
-    // 5. Fungua Admin Panel (PIN Check)
-    if (t.closest('#shaima-admin-unlock-btn')) {
-      e.preventDefault();
-      const pinInp = g('shaima-admin-pin-input');
-      const msgEl = g('shaima-admin-pin-msg');
-      const entered = pinInp ? pinInp.value.trim() : '';
-
-      if (checkPinValid(entered)) {
-        if (pinInp) pinInp.value = '';
-        unlockAdminWorkspace();
-      } else {
-        if (msgEl) {
-          msgEl.style.color = '#f87171';
-          msgEl.textContent = '❌ PIN si sahihi. Jaribu tena.';
-        }
-      }
-      return;
-    }
-
-    // 6. Fungua Dashboard Kamili kutoka ndani ya Admin Workspace
-    if (t.closest('#shaima-open-full-dash-btn')) {
-      openStandaloneDashboard();
-      return;
-    }
-
-    // 7. Funga Standalone Dashboard
-    if (t.closest('#shaima-sd-close')) {
-      const wrap = g('shaima-standalone-dashboard');
-      if (wrap) {
-        wrap.hidden = true;
-        wrap.style.display = 'none';
-      }
-      return;
-    }
-
-    // 8. Jaribu Wimbo wa Mfano (Demo Audio)
-    if (t.closest('#shaima-add-demo-track-btn')) {
-      const songs = getSongs();
-      songs.unshift({
-        id: 'demo_' + Date.now(),
-        title: 'Mbarali Vibe (Demo)',
-        artist: 'Trust Music Baby',
-        txId: 'AP261211DEMO01',
-        fileName: 'mbarali_vibe_demo.wav',
-        audioUrl: makeDemoToneDataUrl(),
-        approved: false
-      });
-      saveSongs(songs);
-      return;
-    }
-
-    // 9. Msanii anatuma wimbo (Muamala ID au Passcode)
-    if (t.closest('#shaima-submit-song-btn')) {
-      e.preventDefault();
-      const artist = (g('shaima-artist-name')?.value || '').trim();
-      const title = (g('shaima-song-title')?.value || pickedAudioTitle || '').trim();
-      const txId = (g('shaima-tx-id')?.value || '').trim().toUpperCase();
-      const code = (g('shaima-artist-code')?.value || '').trim().toUpperCase();
-      const feedback = g('shaima-upload-feedback');
-
-      if (!artist || !title) {
-        if (feedback) {
-          feedback.style.color = '#f87171';
-          feedback.textContent = 'Tafadhali weka jina la msanii na jina la wimbo.';
-        }
-        return;
-      }
-
-      const validCodes = getCodes().map((c) => String(c).toUpperCase());
-      const hasValidCode = code && validCodes.includes(code);
-      const hasValidTx = txId && /^[A-Z0-9_-]{5,25}$/.test(txId);
-
-      if (!hasValidCode && !hasValidTx) {
-        if (feedback) {
-          feedback.style.color = '#fbbf24';
-          feedback.textContent = 'Weka ID sahihi ya muamala wa malipo au Passcode ya msanii.';
-        }
-        return;
-      }
-
-      if (hasValidTx) {
-        const used = getUsedTx();
-        if (used.includes(txId)) {
-          if (feedback) {
-            feedback.style.color = '#fbbf24';
-            feedback.textContent = 'ID hii ya muamala tayari imeshatumika kwenye mfumo.';
-          }
-          return;
-        }
-        used.push(txId);
-        saveUsedTx(used);
-      }
-
-      const songs = getSongs();
-      songs.unshift({
-        id: 'trk_' + Date.now(),
-        title: title,
-        artist: artist,
-        txId: txId || 'PASSCODE-' + code,
-        fileName: pickedAudioFileName || '',
-        audioUrl: pickedAudioData || '',
-        approved: Boolean(hasValidCode)
-      });
-      saveSongs(songs);
-
-      pickedAudioData = '';
-      pickedAudioTitle = '';
-      pickedAudioFileName = '';
-      if (g('shaima-song-title')) g('shaima-song-title').value = '';
-      if (g('shaima-tx-id')) g('shaima-tx-id').value = '';
-      if (g('shaima-artist-code')) g('shaima-artist-code').value = '';
-      if (g('shaima-audio-picked-name')) g('shaima-audio-picked-name').textContent = 'Hakuna audio iliyochaguliwa bado.';
-
-      if (feedback) {
-        feedback.style.color = '#4ade80';
-        feedback.textContent = hasValidCode
-          ? '✅ Wimbo umetambuliwa na kuingia kwenye SHAIMA Music Library!'
-          : '✅ Wimbo wako umetumwa, subiri mtoa huduma athibitishe — ndani ya saa 1 au masaa 2 wimbo utakuwa ndani ya SHAIMA BOOK.';
-      }
-      return;
-    }
-
-    // 10. Hifadhi Bei ya Wimbo
-    const priceBtn = t.closest('#shaima-save-song-price-btn, #shaima-sd-price-btn');
-    if (priceBtn) {
-      const inp = priceBtn.id === 'shaima-sd-price-btn' ? g('shaima-sd-price-inp') : g('shaima-new-song-price');
-      const formatted = formatExactPrice(inp ? inp.value : '');
-      if (!formatted) return;
-      try { localStorage.setItem(PRICE_KEY, formatted); } catch (_) {}
-      if (inp) inp.value = '';
-      syncPriceLabels();
-      return;
-    }
-
-    // 11. Ongeza / Futa Passcode ya Msanii
-    if (t.closest('#shaima-save-passcode-btn, #shaima-sd-save-code')) {
-      const inp = g('shaima-sd-code-inp') || g('shaima-new-passcode');
-      const newCode = (inp ? inp.value : '').trim().toUpperCase();
-      if (!newCode) return;
-      const codes = getCodes();
-      if (!codes.includes(newCode)) {
-        codes.push(newCode);
-        saveCodes(codes);
-      }
-      if (inp) inp.value = '';
-      refreshStandaloneDashboard();
-      return;
-    }
-
-    const delCodeBtn = t.closest('[data-sd-del-code]');
-    if (delCodeBtn) {
-      const idx = Number(delCodeBtn.getAttribute('data-sd-del-code'));
-      saveCodes(getCodes().filter((_, i) => i !== idx));
-      refreshStandaloneDashboard();
-      return;
-    }
-
-    // 12. Badilisha Admin PIN / Password
-    const savePinBtn = t.closest('#shaima-save-admin-pin-btn, #shaima-sd-pin-btn');
-    if (savePinBtn) {
-      const isSd = savePinBtn.id === 'shaima-sd-pin-btn';
-      const cInp = g(isSd ? 'shaima-sd-curr-pin' : 'shaima-current-admin-pin');
-      const nInp = g(isSd ? 'shaima-sd-new-pin' : 'shaima-new-admin-pin');
-      const fInp = g(isSd ? 'shaima-sd-conf-pin' : 'shaima-confirm-admin-pin');
-      const msg = g(isSd ? 'shaima-sd-pin-msg' : 'shaima-change-pin-msg');
-
-      const currVal = cInp ? cInp.value.trim() : '';
-      const newVal = nInp ? nInp.value.trim() : '';
-      const confVal = fInp ? fInp.value.trim() : '';
-
-      if (!currVal || !newVal || !confVal) {
-        if (msg) { msg.style.color = '#fbbf24'; msg.textContent = 'Jaza sehemu zote tatu.'; }
-        return;
-      }
-      if (!checkPinValid(currVal)) {
-        if (msg) { msg.style.color = '#f87171'; msg.textContent = 'PIN ya sasa si sahihi.'; }
-        return;
-      }
-      if (newVal !== confVal) {
-        if (msg) { msg.style.color = '#f87171'; msg.textContent = 'PIN mpya na ya kurudia hazifanani.'; }
-        return;
-      }
-
-      try { localStorage.setItem(PIN_KEY, newVal); } catch (_) {}
-      if (cInp) cInp.value = '';
-      if (nInp) nInp.value = '';
-      if (fInp) fInp.value = '';
-      if (msg) { msg.style.color = '#4ade80'; msg.textContent = '✅ PIN mpya imehifadhiwa kikamilifu.'; }
-      return;
-    }
-
-    // 13. Sikiliza / Tumia wimbo kutoka Library
-    const playBtn = t.closest('[data-play-id]');
-    if (playBtn) {
-      const id = playBtn.getAttribute('data-play-id');
-      const song = getSongs().find((s) => s.id === id);
-      if (song) playPreview(song);
-      return;
-    }
-
-    const useBtn = t.closest('[data-use-song]');
-    if (useBtn) {
-      const chosen = useBtn.getAttribute('data-use-song');
-      const sel = g('shaima-fs-music-select');
-      const lbl = g('shaima-fs-music-label');
-      if (sel) sel.value = chosen;
-      if (lbl) lbl.textContent = '🎵 ' + chosen;
-      sel?.dispatchEvent(new Event('change', { bubbles: true }));
-      const modal = g('shaima-music-modal');
-      if (modal) { modal.hidden = true; modal.style.display = 'none'; }
-      return;
-    }
-
-    // 14. Admin Idhinisha / Futa Wimbo
-    const approveBtn = t.closest('[data-adm-approve]');
-    if (approveBtn) {
-      const id = approveBtn.getAttribute('data-adm-approve');
-      saveSongs(getSongs().map((s) => (s.id === id ? { ...s, approved: !s.approved } : s)));
-      return;
-    }
-
-    const delBtn = t.closest('[data-adm-delete]');
-    if (delBtn) {
-      const id = delBtn.getAttribute('data-adm-delete');
-      saveSongs(getSongs().filter((s) => s.id !== id));
-      return;
-    }
-
-    // 15. Njia ya mkato: Gusa mara 4 sehemu tupu ndani ya Music Modal kufungua Admin Dashboard
-    if (t.closest('#shaima-music-modal') && !t.closest('input, button, select, textarea, audio')) {
-      cardTapCount += 1;
-      clearTimeout(cardTapTimer);
-      cardTapTimer = setTimeout(() => { cardTapCount = 0; }, 1500);
-      if (cardTapCount >= 4) {
-        cardTapCount = 0;
-        promptPinAndOpenDashboard();
-      }
-    }
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      ensureAdminPanelStructure();
-      syncAllMusicUI();
-    });
-  } else {
-    ensureAdminPanelStructure();
-    syncAllMusicUI();
-  }
+  }, 1500);
 })();

@@ -730,7 +730,7 @@ body.theme-light .p-pill.active {
   color: #ffffff;
 }
 
-/* SHEETS (MENU, SETTINGS, EDIT PROFILE, CREATE POST, CREATE STORY) */
+/* SHEETS */
 .sheet {
   display: none;
   position: fixed;
@@ -1414,7 +1414,7 @@ body.theme-light .reel-badge-pill {
   border-color: rgba(24, 119, 242, 0.45);
 }
 
-/* AUTH SCREEN (LOGIN & SIGN UP) */
+/* AUTH SCREEN */
 .auth-screen {
   position: fixed;
   inset: 0;
@@ -1520,17 +1520,19 @@ body.theme-light .auth-tab.active {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  transition: opacity 0.45s ease, visibility 0.35s ease;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 
 body.theme-light .splash-screen {
   background: radial-gradient(circle at top, rgba(23, 105, 255, 0.14), transparent 55%), var(--bg-app);
 }
 
-.splash-screen.splash-hide {
+.splash-screen.splash-hide,
+.splash-screen.is-hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  display: none !important;
 }
 
 .splash-content {
@@ -3687,7 +3689,8 @@ body.theme-light .creator-ring-circle {
   gap: 10px;
   min-width: 0;
 }
-/* ===== FULLSCREEN PHOTO POST + EDIT + MUSIC ===== */
+
+/* FULLSCREEN PHOTO POST + EDIT + MUSIC */
 .shaima-fs-screen {
   position: fixed;
   inset: 0;
@@ -3723,7 +3726,7 @@ body.theme-light .creator-ring-circle {
   border-radius: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  color: #ffffff;
   font-size: 15px;
   cursor: pointer;
 }
@@ -3739,7 +3742,7 @@ body.theme-light .creator-ring-circle {
   border: none;
   border-radius: 999px;
   background: #2563eb;
-  color: #fff;
+  color: #ffffff;
   font-weight: 800;
   font-size: 13px;
   padding: 8px 18px;
@@ -3748,11 +3751,10 @@ body.theme-light .creator-ring-circle {
 
 .shaima-fs-caption {
   width: 100%;
-  box-sizing: border-box;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
   background: #111622;
-  color: #fff;
+  color: #ffffff;
   padding: 8px 10px;
   font-size: 14px;
   resize: none;
@@ -3783,7 +3785,7 @@ body.theme-light .creator-ring-circle {
   min-width: 140px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: #141926;
-  color: #fff;
+  color: #ffffff;
   border-radius: 999px;
   padding: 5px 10px;
   font-size: 12px;
@@ -3807,7 +3809,7 @@ body.theme-light .creator-ring-circle {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #000;
+  background: #000000;
 }
 
 #shaima-fs-canvas {
@@ -3820,13 +3822,6 @@ body.theme-light .creator-ring-circle {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-.shaima-fs-sticker {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  font-size: 34px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
 }
 
 .shaima-fs-panel {
@@ -3845,7 +3840,7 @@ body.theme-light .creator-ring-circle {
 .fs-filter-btn {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: #1c2230;
-  color: #fff;
+  color: #ffffff;
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 12.5px;
@@ -3869,17 +3864,121 @@ body.theme-light .creator-ring-circle {
 .shaima-fs-tool-btn {
   border: none;
   background: #171d2b;
-  color: #fff;
+  color: #ffffff;
   border-radius: 12px;
-  padding: 8px 16px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
-/* ===== SHAIMA ARTIST MUSIC LIBRARY ===== */
+
+.fs-adjust-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+
+.fs-adjust-grid label {
+  display: flex;
+  flex-direction: column;
+  font-size: 11.5px;
+  color: #e2e8f0;
+  gap: 3px;
+}
+
+.fs-adjust-grid input[type="range"] {
+  accent-color: #d4ff00;
+  width: 100%;
+}
+
+.fs-action-pill {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fs-action-pill.active {
+  background: #d4ff00;
+  color: #0b0c10;
+  border-color: #d4ff00;
+  font-weight: 700;
+}
+
+.fs-draggable-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+.fs-draggable-item.is-sticker {
+  font-size: 38px;
+  padding: 0;
+}
+
+.fs-draggable-item.is-text {
+  font-size: 22px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.fs-draggable-item.style-classic {
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+}
+
+.fs-draggable-item.style-badge {
+  background: #d4ff00;
+  color: #0b0c10 !important;
+  border-radius: 8px;
+  padding: 4px 12px;
+  text-shadow: none !important;
+  font-weight: 900;
+}
+
+.fs-draggable-item.style-neon {
+  background: transparent;
+  padding: 4px 10px;
+  font-weight: 900;
+  text-shadow: 0 0 8px currentColor, 0 0 18px currentColor !important;
+}
+
+.fs-draggable-item.style-italic {
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.fs-draggable-item.style-outline {
+  background: transparent;
+  padding: 4px 10px;
+  font-weight: 900;
+  color: transparent !important;
+  -webkit-text-stroke: 1.5px #ffffff;
+  text-shadow: none !important;
+}
+
+/* SHAIMA ARTIST MUSIC LIBRARY */
 .shaima-ml-overlay {
   position: fixed;
   inset: 0;
@@ -3889,6 +3988,7 @@ body.theme-light .creator-ring-circle {
   align-items: center;
   justify-content: center;
   padding: 12px;
+  box-sizing: border-box;
 }
 
 .shaima-ml-overlay[hidden],
@@ -3898,14 +3998,16 @@ body.theme-light .creator-ring-circle {
 
 .shaima-ml-card {
   width: 100%;
-  max-width: 520px;
-  max-height: 88vh;
+  max-width: 450px;
+  max-height: 86vh;
   overflow-y: auto;
+  overflow-x: hidden;
   border-radius: 16px;
   background: #111520;
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #f4f6fb;
   padding: 14px;
+  box-sizing: border-box;
 }
 
 .shaima-ml-top {
@@ -3926,7 +4028,7 @@ body.theme-light .creator-ring-circle {
   border-radius: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  color: #ffffff;
   cursor: pointer;
 }
 
@@ -3946,20 +4048,22 @@ body.theme-light .creator-ring-circle {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .shaima-ml-tab.active {
   background: #2563eb;
   border-color: #2563eb;
-  color: #fff;
+  color: #ffffff;
 }
 
 .shaima-ml-input {
   width: 100%;
-  box-sizing: border-box;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #0b0e16;
-  color: #fff;
+  color: #ffffff;
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 13px;
@@ -3975,6 +4079,29 @@ body.theme-light .creator-ring-circle {
   font-size: 12px;
   line-height: 1.45;
   margin-bottom: 10px;
+}
+
+.shaima-ml-paybox {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.shaima-ml-pay-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #86efac;
+  margin-bottom: 4px;
+}
+
+.shaima-ml-pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
 }
 
 .shaima-ml-file-box {
@@ -3995,6 +4122,8 @@ body.theme-light .creator-ring-circle {
   font-size: 12px;
   color: #94a3b8;
   margin-bottom: 10px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .shaima-ml-primary,
@@ -4010,7 +4139,7 @@ body.theme-light .creator-ring-circle {
 
 .shaima-ml-primary {
   background: #2563eb;
-  color: #fff;
+  color: #ffffff;
 }
 
 .shaima-ml-secondary {
@@ -4058,16 +4187,21 @@ body.theme-light .creator-ring-circle {
   border-radius: 12px;
   background: #171c2b;
   border: 1px solid rgba(255, 255, 255, 0.07);
+  min-width: 0;
 }
 
 .shaima-song-title {
   font-size: 13.5px;
   font-weight: 700;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .shaima-song-artist {
   font-size: 11.5px;
   color: #94a3b8;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .shaima-song-actions {
@@ -4083,51 +4217,11 @@ body.theme-light .creator-ring-circle {
   font-weight: 700;
   cursor: pointer;
   background: #2563eb;
-  color: #fff;
+  color: #ffffff;
 }
 
 .shaima-mini-btn.warn {
   background: #dc2626;
-}
-/* ===== KADI YA NAMBA YA MALIPO YA MSANII ===== */
-.shaima-ml-paybox {
-  background: rgba(34, 197, 94, 0.1);
-  border: 1px solid rgba(74, 222, 128, 0.35);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-}
-
-.shaima-ml-pay-title {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #86efac;
-  margin-bottom: 4px;
-}
-
-.shaima-ml-pay-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-}
-/* ===== ZUIA MUAMALA ID KUJIFICHA AU KUKATWA KWENYE ADMIN ===== */
-.shaima-ml-card,
-.shaima-ml-panel,
-.shaima-song-row,
-.shaima-song-row > div {
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.shaima-song-title,
-.shaima-song-artist,
-.shaima-admin-profile-box,
-.shaima-ml-sub {
-  overflow-wrap: anywhere;
-  word-break: break-word;
 }
 
 .shaima-tx-clean-line {
@@ -4144,157 +4238,9 @@ body.theme-light .creator-ring-circle {
   color: #86efac;
   font-size: 12px;
 }
-/* ===== MUONEKANO WA Picha 1000166655.jpg (SAFU MBILI SAFI) ===== */
-#shaima-music-modal.shaima-ml-overlay {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px;
-  overflow-x: auto;
+body {
+  background-color: #090b10 !important;
+  color: #ffffff !important;
 }
 
-#shaima-music-modal[hidden] {
-  display: none;
-}
 
-#shaima-music-modal .shaima-ml-card {
-  width: 48%;
-  min-width: 170px;
-  max-width: 340px;
-  max-height: 85vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 10px;
-  border-radius: 14px;
-  box-sizing: border-box;
-}
-
-#shaima-music-modal .shaima-ml-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-#shaima-music-modal .shaima-ml-tabs .shaima-ml-tab {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 6px 6px;
-  font-size: 11px;
-  white-space: normal;
-  text-align: center;
-}
-
-#shaima-music-modal .shaima-ml-input,
-#shaima-music-modal .shaima-ml-primary,
-#shaima-music-modal .shaima-ml-secondary,
-#shaima-music-modal .shaima-ml-file-box {
-  width: 100%;
-  box-sizing: border-box;
-  font-size: 12px;
-}
-
-#shaima-music-modal .shaima-ml-sub,
-#shaima-music-modal .shaima-song-title,
-#shaima-music-modal .shaima-song-artist,
-#shaima-music-modal .shaima-ml-pay-title {
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: break-word;
-}
-/* ===== UPANA SAFI WA MODAL KWENYE SIMU (SIYO MWEMBAMBA / KATOGO) ===== */
-#shaima-music-modal.shaima-ml-overlay {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  box-sizing: border-box;
-}
-
-#shaima-music-modal[hidden] {
-  display: none;
-}
-
-#shaima-music-modal .shaima-ml-card {
-  width: 95%;
-  max-width: 460px;
-  min-width: 0;
-  max-height: 86vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 14px;
-  border-radius: 16px;
-  box-sizing: border-box;
-}
-
-#shaima-music-modal .shaima-ml-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  width: 100%;
-  margin-bottom: 10px;
-}
-
-#shaima-music-modal .shaima-ml-tabs .shaima-ml-tab {
-  width: 100%;
-  min-width: 0;
-  padding: 8px 6px;
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#shaima-music-modal .shaima-ml-input,
-#shaima-music-modal .shaima-ml-primary,
-#shaima-music-modal .shaima-ml-secondary,
-#shaima-music-modal .shaima-ml-file-box {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  font-size: 13px;
-}
-/* ===== FICHA ADMIN KABISA KWA WATUMIAJI WA KAWAIDA ===== */
-body:not(.shaima-owner-active) #shaima-music-modal [data-ml-tab="admin"],
-body:not(.shaima-owner-active) #shaima-music-modal #ml-panel-admin,
-body:not(.shaima-owner-active) #shaima-admin-dashboard-modal {
-  display: none !important;
-}
-/* ===== SHAIMA BOOK - MWONEKANO SAFI WA MWISHO ===== */
-body:not(.shaima-owner-mode) #shaima-music-modal [data-ml-tab="admin"],
-body:not(.shaima-owner-mode) [data-ml-tab="admin"],
-body:not(.shaima-owner-mode) #ml-panel-admin,
-body:not(.shaima-owner-mode) #shaima-admin-gate,
-body:not(.shaima-owner-mode) #shaima-admin-workspace {
-  display: none !important;
-}
-
-#shaima-music-modal.shaima-ml-overlay {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  box-sizing: border-box;
-}
-
-#shaima-music-modal[hidden] {
-  display: none;
-}
-
-#shaima-music-modal .shaima-ml-card {
-  width: 100%;
-  max-width: 450px;
-  max-height: 86vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 14px;
-  border-radius: 16px;
-  box-sizing: border-box;
-}
-
-#shaima-music-modal input,
-#shaima-music-modal button {
-  box-sizing: border-box;
-}

@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="sw">
 <head>
+  <script>
+window.addEventListener('error', function (e) {
+  document.body.insertAdjacentHTML('afterbegin',
+    '<pre style="position:fixed;z-index:99999;top:0;left:0;right:0;background:#b00020;color:#fff;padding:10px;font-size:12px;white-space:pre-wrap">' +
+    e.message + '\n' + e.filename + ':' + e.lineno + '</pre>');
+});
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0c10">
@@ -22,7 +29,7 @@
     </div>
   </div>
 
-    <!-- AUTH SCREEN -->
+  <!-- AUTH SCREEN -->
   <section id="auth-screen" class="auth-screen">
     <div class="auth-card">
       <div class="brand-lockup auth-brand">
@@ -84,7 +91,7 @@
         </div>
 
         <p class="auth-error" id="signup-error-msg" hidden></p>
-        <button type="submit" class="btn-neon-full">Tuma Kodi & Jisajili</button>
+        <button type="submit" class="btn-neon-full">Tuma Kodi &amp; Jisajili</button>
       </form>
     </div>
   </section>
@@ -145,6 +152,7 @@
           <button type="button" class="chip-btn" id="btn-open-camera">📷 Kamera</button>
           <button type="button" class="chip-btn" id="btn-open-record">⏺️ Record</button>
           <button type="button" class="chip-btn" id="btn-add-tag">🏷️ #Tag</button>
+          <button type="button" class="chip-btn" id="btn-open-music-library">🎵 Muziki</button>
           <button type="button" class="btn-post" id="btn-publish-post">Post Now</button>
         </div>
       </div>
@@ -162,7 +170,7 @@
     <!-- 2. UKURASA WA DISCOVER / REELS -->
     <section id="page-discover" class="page">
       <div class="discover-header-bar">
-        <h2>Reels & Discover</h2>
+        <h2>Reels &amp; Discover</h2>
         <button type="button" class="btn-post" id="btn-discover-upload">+ Weka Reel</button>
       </div>
       <div id="discover-user-reels"></div>
@@ -278,161 +286,218 @@
     </div>
 
   </main>
-<!-- SHAIMA ARTIST MUSIC LIBRARY & APPROVAL MODAL -->
-<div id="shaima-music-modal" class="shaima-ml-overlay" hidden>
-  <div class="shaima-ml-card">
-    <div class="shaima-ml-top">
-      <h3>🎵 SHAIMA Music Library</h3>
-      <button type="button" id="shaima-ml-close" class="shaima-ml-x">✕</button>
-    </div>
 
-    <!-- Tabs: Library ya Watu Wote | Pakia Wimbo (Msanii) | Admin Approval -->
-    <div class="shaima-ml-tabs">
-      <button type="button" class="shaima-ml-tab active" data-ml-tab="library">🎶 Library</button>
-      <button type="button" class="shaima-ml-tab" data-ml-tab="upload">🎤 Post Wimbo</button>
-      <button type="button" class="shaima-ml-tab" data-ml-tab="admin">🛡️ Admin</button>
-    </div>
-
-    <!-- 1. Library ya Nyimbo -->
-    <div id="ml-panel-library" class="shaima-ml-panel">
-      <input type="text" id="shaima-ml-search" class="shaima-ml-input" placeholder="Tafuta wimbo au jina la msanii...">
-      <div id="shaima-ml-list" class="shaima-ml-list"></div>
-    </div>
-
-    <!-- 2. Msanii Kupost Wimbo Wake -->
-    <div id="ml-panel-upload" class="shaima-ml-panel" hidden>
-      <div class="shaima-ml-notice">
-        Malipo hufanyika moja kwa moja bila wakala. Weka <strong>Artist Passcode</strong> yako iliyoidhinishwa ili mfumo ukutambue na kuruhusu wimbo wako.
+  <!-- SHAIMA ARTIST MUSIC LIBRARY & APPROVAL MODAL -->
+  <div id="shaima-music-modal" class="shaima-ml-overlay" hidden>
+    <div class="shaima-ml-card">
+      <div class="shaima-ml-top">
+        <h3>🎵 SHAIMA Music Library</h3>
+        <button type="button" id="shaima-ml-close" class="shaima-ml-x">✕</button>
       </div>
 
-      <div class="shaima-ml-paybox">
-        <div class="shaima-ml-pay-title">💳 Lipa Moja kwa Moja (Hakuna Wakala)</div>
-        <div class="shaima-ml-pay-row">
-          <span>Airtel Money: <strong id="shaima-pay-phone">0786 494 798</strong></span>
-          <button type="button" id="shaima-copy-pay-phone" class="shaima-mini-btn">Copy</button>
-        </div>
-        <div class="shaima-ml-sub" style="margin:4px 0 0;">
-          Mtandao: <strong>Airtel</strong> • Jina: <strong>Yusuph mario nduye</strong>. Ukishalipa, weka Passcode yako hapa chini:
-        </div>
-      </div>
-  <div class="shaima-ml-sub" style="margin:6px 0 0;color:#fde68a;">
-          💰 Bei ya Kupost Wimbo: <strong id="shaima-song-price-display">TZS 5,000</strong>
-        </div>
-        <div class="shaima-ml-sub" style="margin:4px 0 0;">
-          Mtandao: <strong>Airtel</strong> • Jina: <strong>Yusuph mario nduye</strong>. Ukishalipa, weka Passcode na Muamala ID hapa chini:
-        </div>
-    </div>
-      <input type="text" id="shaima-artist-name" class="shaima-ml-input" placeholder="Jina la Msanii (mf. Trust Music Baby)">
-      <input type="text" id="shaima-song-title" class="shaima-ml-input" placeholder="Jina la Wimbo">
-      <input type="text" id="shaima-artist-code" class="shaima-ml-input" placeholder="Artist Passcode (mf. SHAIMA2026)">
-      <input type="text" id="shaima-tx-id" class="shaima-ml-input" placeholder="Namba ya Muamala / Transaction ID (mf. MP261210...)">
-
-      <label class="shaima-ml-file-box">
-        🎧 Chagua Faili la Audio (MP3 / WAV / M4A)
-        <input type="file" id="shaima-audio-upload-input" accept="audio/*" hidden>
-      </label>
-      <div id="shaima-audio-picked-name" class="shaima-ml-sub">Hakuna audio iliyochaguliwa bado.</div>
-
-      <button type="button" id="shaima-submit-song-btn" class="shaima-ml-primary">🚀 Chapisha Wimbo</button>
-
-      <div id="shaima-upload-feedback" class="shaima-ml-feedback" role="status" aria-live="polite">
-        Wimbo wako ukitumwa, subiri mtoa huduma athibitishe — ndani ya saa 1 au masaa 2 wimbo utakuwa ndani ya SHAIMA BOOK.
-      </div>
-    </div>
-
-    <!-- 3. Admin Controls (Wewe Mmiliki) -->
-    <div id="ml-panel-admin" class="shaima-ml-panel" hidden>
-      <div id="shaima-admin-gate">
-        <div class="shaima-ml-notice">Ingiza <strong>Admin PIN</strong> yako ili kudhibiti na kuidhinisha nyimbo za wasanii.</div>
-        <input type="password" id="shaima-admin-pin-input" class="shaima-ml-input" placeholder="Weka Admin PIN (default: )">
-        <button type="button" id="shaima-admin-unlock-btn" class="shaima-ml-primary">Fungua Admin Panel</button>
-        <div id="shaima-admin-pin-msg" class="shaima-ml-feedback"></div>
+      <div class="shaima-ml-tabs">
+        <button type="button" class="shaima-ml-tab active" data-ml-tab="library">🎶 Library</button>
+        <button type="button" class="shaima-ml-tab" data-ml-tab="upload">🎤 Post Wimbo</button>
+        <button type="button" class="shaima-ml-tab" data-ml-tab="admin">🛡️ Admin</button>
       </div>
 
-      <div id="shaima-admin-workspace" hidden>
+      <!-- 1. Library ya Nyimbo -->
+      <div id="ml-panel-library" class="shaima-ml-panel">
+        <input type="text" id="shaima-ml-search" class="shaima-ml-input" placeholder="Tafuta wimbo au jina la msanii...">
+        <div id="shaima-ml-list" class="shaima-ml-list"></div>
+      </div>
+
+      <!-- 2. Msanii Kupost Wimbo Wake -->
+      <div id="ml-panel-upload" class="shaima-ml-panel" hidden>
         <div class="shaima-ml-notice">
-          Badilisha / Ongeza Passcode za Wasanii waliolipia:
+          Malipo hufanyika moja kwa moja bila wakala. Weka <strong>Artist Passcode</strong> yako iliyoidhinishwa ili mfumo ukutambue na kuruhusu wimbo wako.
         </div>
-        <div class="shaima-ml-inline">
-          <input type="text" id="shaima-new-passcode" class="shaima-ml-input" placeholder="Code mpya ya msanii">
-          <button type="button" id="shaima-save-passcode-btn" class="shaima-ml-secondary">Hifadhi Code</button>
+
+        <div class="shaima-ml-paybox">
+          <div class="shaima-ml-pay-title">💳 Lipa Moja kwa Moja (Hakuna Wakala)</div>
+          <div class="shaima-ml-pay-row">
+            <span>Airtel Money: <strong id="shaima-pay-phone">0786 494 798</strong></span>
+            <button type="button" id="shaima-copy-pay-phone" class="shaima-mini-btn">Copy</button>
+          </div>
+          <div class="shaima-ml-sub" style="margin:6px 0 0;color:#fde68a;">
+            💰 Bei ya Kupost Wimbo: <strong id="shaima-song-price-display">TZS 5,000</strong>
+          </div>
+          <div class="shaima-ml-sub" style="margin:4px 0 0;">
+            Mtandao: <strong>Airtel</strong> • Jina: <strong>Yusuph mario nduye</strong>. Ukishalipa, weka Passcode na Muamala ID hapa chini:
+          </div>
         </div>
-        <div id="shaima-admin-songs-list" class="shaima-ml-list"></div>
+
+        <input type="text" id="shaima-artist-name" class="shaima-ml-input" placeholder="Jina la Msanii (mf. Trust Music Baby)">
+        <input type="text" id="shaima-song-title" class="shaima-ml-input" placeholder="Jina la Wimbo">
+        <input type="text" id="shaima-artist-code" class="shaima-ml-input" placeholder="Artist Passcode (mf. SHAIMA2026)">
+        <input type="text" id="shaima-tx-id" class="shaima-ml-input" placeholder="Namba ya Muamala / Transaction ID (mf. MP261210...)">
+
+        <label class="shaima-ml-file-box">
+          🎧 Chagua Faili la Audio (MP3 / WAV / M4A)
+          <input type="file" id="shaima-audio-upload-input" accept="audio/*" hidden>
+        </label>
+        <div id="shaima-audio-picked-name" class="shaima-ml-sub">Hakuna audio iliyochaguliwa bado.</div>
+
+        <button type="button" id="shaima-submit-song-btn" class="shaima-ml-primary">🚀 Chapisha Wimbo</button>
+
+        <div id="shaima-upload-feedback" class="shaima-ml-feedback" role="status" aria-live="polite">
+          Wimbo wako ukitumwa, subiri mtoa huduma athibitishe — ndani ya saa 1 au masaa 2 wimbo utakuwa ndani ya SHAIMA BOOK.
+        </div>
+      </div>
+
+      <!-- 3. Admin Controls -->
+      <div id="ml-panel-admin" class="shaima-ml-panel" hidden>
+        <div id="shaima-admin-gate" hidden>
+          <div class="shaima-ml-notice">Ingiza <strong>Admin PIN</strong> yako ili kudhibiti na kuidhinisha nyimbo za wasanii.</div>
+          <input type="password" id="shaima-admin-pin-input" class="shaima-ml-input" placeholder="Weka Admin PIN">
+          <button type="button" id="shaima-admin-unlock-btn" class="shaima-ml-primary">Fungua Admin Panel</button>
+          <div id="shaima-admin-pin-msg" class="shaima-ml-feedback"></div>
+        </div>
+
+        <div id="shaima-admin-workspace">
+          <div class="shaima-ml-notice" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span>Usimamizi wa Haraka (Admin Mode):</span>
+            <button type="button" id="shaima-admin-wipe-storage" class="shaima-mini-btn" style="background:#e11d48;color:#fff;border:none;">🧹 Futa Data Zote</button>
+          </div>
+          <div class="shaima-ml-inline">
+            <input type="text" id="shaima-new-passcode" class="shaima-ml-input" placeholder="Code mpya ya msanii">
+            <button type="button" id="shaima-save-passcode-btn" class="shaima-ml-secondary">Hifadhi Code</button>
+          </div>
+          <div id="shaima-admin-songs-list" class="shaima-ml-list"></div>
+          <div id="shaima-admin-feed-moderator" style="margin-top:12px;"></div>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- SHAIMA FULLSCREEN PHOTO POST + EDIT + MUSIC (ARTIST MONETIZATION) -->
-<div id="shaima-fs-post" class="shaima-fs-screen" hidden>
-  <!-- Sehemu ya juu: Kuandika + Chaguo la Wimbo -->
-  <div class="shaima-fs-top">
-    <div class="shaima-fs-header-row">
-      <button type="button" id="shaima-fs-close" class="shaima-fs-circle-btn" aria-label="Funga">✕</button>
-      <span class="shaima-fs-badge">SHAIMA POST</span>
-      <button type="button" id="shaima-fs-publish" class="shaima-fs-post-btn">Post</button>
+  <!-- SHAIMA FULLSCREEN PHOTO POST + PRO EDIT + MUSIC -->
+  <div id="shaima-fs-post" class="shaima-fs-screen" hidden>
+    <div class="shaima-fs-top">
+      <div class="shaima-fs-header-row">
+        <button type="button" id="shaima-fs-close" class="shaima-fs-circle-btn" aria-label="Funga">✕</button>
+        <span class="shaima-fs-badge">SHAIMA STUDIO ✨</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" id="shaima-fs-reset-all" class="shaima-fs-circle-btn" title="Rudisha mwanzo">↺</button>
+          <button type="button" id="shaima-fs-publish" class="shaima-fs-post-btn">Post</button>
+        </div>
+      </div>
+
+      <textarea id="shaima-fs-caption" class="shaima-fs-caption" rows="2" placeholder="Andika caption ya post hapa..."></textarea>
+
+      <div class="shaima-fs-music-bar">
+        <button type="button" id="shaima-fs-music-btn" class="shaima-fs-music-chip">
+          🎵 <span id="shaima-fs-music-label">Chagua Wimbo (Wasanii)</span>
+        </button>
+        <select id="shaima-fs-music-select" class="shaima-fs-music-select" aria-label="Chagua wimbo">
+          <option value="">-- Hakuna wimbo --</option>
+          <option value="Trust Music Baby - Vibe La Leo (Sponsored)">🎵 Trust Music Baby - Vibe La Leo (Artist Track)</option>
+          <option value="Chimala Beats - Usiku Wa Shaima (Artist Track)">🎵 Chimala Beats - Usiku Wa Shaima (Artist Track)</option>
+          <option value="Tanzanian Sound - Mdundo Mpya (Artist Track)">🎵 Tanzanian Sound - Mdundo Mpya (Artist Track)</option>
+        </select>
+        <label class="shaima-fs-upload-audio">
+          + Audio
+          <input type="file" id="shaima-fs-audio-file" accept="audio/*" hidden>
+        </label>
+      </div>
     </div>
 
-    <textarea id="shaima-fs-caption" class="shaima-fs-caption" rows="2" placeholder="Andika caption hapa..."></textarea>
+    <div class="shaima-fs-canvas-area" id="shaima-fs-canvas-area">
+      <canvas id="shaima-fs-canvas"></canvas>
+      <div id="shaima-fs-overlays" class="shaima-fs-overlays"></div>
+    </div>
 
-    <div class="shaima-fs-music-bar">
-      <button type="button" id="shaima-fs-music-btn" class="shaima-fs-music-chip">
-        🎵 <span id="shaima-fs-music-label">Chagua Wimbo (Wasanii)</span>
-      </button>
-      <select id="shaima-fs-music-select" class="shaima-fs-music-select" aria-label="Chagua wimbo">
-        <option value="">-- Hakuna wimbo --</option>
-        <option value="Trust Music Baby - Vibe La Leo (Sponsored)">🎵 Trust Music Baby - Vibe La Leo (Artist Track)</option>
-        <option value="Chimala Beats - Usiku Wa Shaima (Artist Track)">🎵 Chimala Beats - Usiku Wa Shaima (Artist Track)</option>
-        <option value="Tanzanian Sound - Mdundo Mpya (Artist Track)">🎵 Tanzanian Sound - Mdundo Mpya (Artist Track)</option>
-      </select>
-      <label class="shaima-fs-upload-audio">
-        + Audio
-        <input type="file" id="shaima-fs-audio-file" accept="audio/*" hidden>
-      </label>
+    <div id="shaima-fs-tool-crop" class="shaima-fs-panel" hidden>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;">
+        <button type="button" class="fs-action-pill" id="fs-btn-rotate">↻ Rotate 90°</button>
+        <button type="button" class="fs-action-pill" id="fs-btn-flip">⇄ Flip</button>
+        <button type="button" class="fs-action-pill fs-ratio-btn active" data-ratio="orig">Original</button>
+        <button type="button" class="fs-action-pill fs-ratio-btn" data-ratio="1:1">1:1 Square</button>
+        <button type="button" class="fs-action-pill fs-ratio-btn" data-ratio="4:5">4:5 Post</button>
+        <button type="button" class="fs-action-pill fs-ratio-btn" data-ratio="16:9">16:9 Wide</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:12px;">Zoom:</span>
+        <input type="range" id="shaima-fs-crop-range" min="1" max="2.5" step="0.05" value="1" style="flex:1;">
+      </div>
+    </div>
+
+    <div id="shaima-fs-tool-adjust" class="shaima-fs-panel" hidden>
+      <div class="fs-adjust-grid">
+        <label>☀️ Brightness <span id="lbl-fs-bright">100%</span>
+          <input type="range" id="fs-adj-bright" min="40" max="170" value="100">
+        </label>
+        <label>🌗 Contrast <span id="lbl-fs-contrast">100%</span>
+          <input type="range" id="fs-adj-contrast" min="40" max="180" value="100">
+        </label>
+        <label>🎨 Saturation <span id="lbl-fs-saturate">100%</span>
+          <input type="range" id="fs-adj-saturate" min="0" max="220" value="100">
+        </label>
+        <label>🔥 Warmth <span id="lbl-fs-warmth">0%</span>
+          <input type="range" id="fs-adj-warmth" min="0" max="80" value="0">
+        </label>
+        <label>🌑 Vignette <span id="lbl-fs-vignette">0%</span>
+          <input type="range" id="fs-adj-vignette" min="0" max="85" value="0">
+        </label>
+        <label>💧 Blur <span id="lbl-fs-blur">0px</span>
+          <input type="range" id="fs-adj-blur" min="0" max="8" step="0.5" value="0">
+        </label>
+      </div>
+    </div>
+
+    <div id="shaima-fs-tool-text" class="shaima-fs-panel" hidden>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+        <input type="text" id="fs-text-input" placeholder="Andika neno juu ya picha..." style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;">
+        <input type="color" id="fs-text-color" value="#ffffff" title="Rangi ya maandishi" style="width:36px;height:36px;border:none;background:none;cursor:pointer;">
+        <button type="button" id="fs-add-text-btn" class="fs-action-pill" style="background:#d4ff00;color:#000;font-weight:700;">+ Weka</button>
+      </div>
+
+      <div class="shaima-fs-row-scroll" id="fs-text-styles-bar">
+        <button type="button" class="fs-action-pill fs-tstyle-btn active" data-tstyle="classic" style="font-weight:700;">Classic</button>
+        <button type="button" class="fs-action-pill fs-tstyle-btn" data-tstyle="badge" style="background:#d4ff00;color:#000;font-weight:800;">Badge</button>
+        <button type="button" class="fs-action-pill fs-tstyle-btn" data-tstyle="neon" style="text-shadow:0 0 8px #00f0ff;">Neon</button>
+        <button type="button" class="fs-action-pill fs-tstyle-btn" data-tstyle="italic" style="font-style:italic;font-family:Georgia,serif;">Serif Vibe</button>
+        <button type="button" class="fs-action-pill fs-tstyle-btn" data-tstyle="outline" style="-webkit-text-stroke:1px #fff;color:transparent;font-weight:900;">Outline</button>
+      </div>
+    </div>
+
+    <div id="shaima-fs-tool-sticker" class="shaima-fs-panel" hidden>
+      <div class="shaima-fs-row-scroll">
+        <button type="button" class="fs-sticker-btn">🔥</button>
+        <button type="button" class="fs-sticker-btn">❤️</button>
+        <button type="button" class="fs-sticker-btn">🎵</button>
+        <button type="button" class="fs-sticker-btn">👑</button>
+        <button type="button" class="fs-sticker-btn">⭐</button>
+        <button type="button" class="fs-sticker-btn">🇹🇿</button>
+        <button type="button" class="fs-sticker-btn">💯</button>
+        <button type="button" class="fs-sticker-btn">✨</button>
+        <button type="button" class="fs-sticker-btn">😎</button>
+        <button type="button" class="fs-sticker-btn">🚀</button>
+        <button type="button" class="fs-action-pill" id="fs-clear-overlays" style="margin-left:auto;">🗑️ Futa Zote</button>
+      </div>
+    </div>
+
+    <div id="shaima-fs-tool-filter" class="shaima-fs-panel" hidden>
+      <div class="shaima-fs-row-scroll">
+        <button type="button" class="fs-filter-btn active" data-preset="normal">Normal</button>
+        <button type="button" class="fs-filter-btn" data-preset="vivid">Vivid</button>
+        <button type="button" class="fs-filter-btn" data-preset="golden">Golden</button>
+        <button type="button" class="fs-filter-btn" data-preset="warm">Warm</button>
+        <button type="button" class="fs-filter-btn" data-preset="cool">Cool</button>
+        <button type="button" class="fs-filter-btn" data-preset="bw">B&amp;W Pro</button>
+        <button type="button" class="fs-filter-btn" data-preset="vintage">Vintage</button>
+        <button type="button" class="fs-filter-btn" data-preset="dramatic">Dramatic</button>
+        <button type="button" class="fs-filter-btn" data-preset="cyber">Cyber Vibe</button>
+      </div>
+    </div>
+
+    <div class="shaima-fs-bottom-bar">
+      <button type="button" class="shaima-fs-tool-btn" data-fs-tool="filter">🎨 <span>Filter</span></button>
+      <button type="button" class="shaima-fs-tool-btn" data-fs-tool="adjust">🎚️ <span>Adjust</span></button>
+      <button type="button" class="shaima-fs-tool-btn" data-fs-tool="crop">✂️ <span>Crop</span></button>
+      <button type="button" class="shaima-fs-tool-btn" data-fs-tool="text">🔤 <span>Text</span></button>
+      <button type="button" class="shaima-fs-tool-btn" data-fs-tool="sticker">😊 <span>Alama</span></button>
     </div>
   </div>
-
-  <!-- Sehemu ya kati: Picha Full Screen + Stickers / Alama -->
-  <div class="shaima-fs-canvas-area">
-    <canvas id="shaima-fs-canvas"></canvas>
-    <div id="shaima-fs-overlays" class="shaima-fs-overlays"></div>
-  </div>
-
-  <!-- Panel za zana za chini (Crop / Stickers / Filter) -->
-  <div id="shaima-fs-tool-crop" class="shaima-fs-panel" hidden>
-    <span>Kata / Zoom Picha:</span>
-    <input type="range" id="shaima-fs-crop-range" min="1" max="2.4" step="0.05" value="1">
-  </div>
-
-  <div id="shaima-fs-tool-sticker" class="shaima-fs-panel" hidden>
-    <div class="shaima-fs-row-scroll">
-      <button type="button" class="fs-sticker-btn">🔥</button>
-      <button type="button" class="fs-sticker-btn">❤️</button>
-      <button type="button" class="fs-sticker-btn">🎵</button>
-      <button type="button" class="fs-sticker-btn">👑</button>
-      <button type="button" class="fs-sticker-btn">⭐</button>
-      <button type="button" class="fs-sticker-btn">🇹🇿</button>
-    </div>
-  </div>
-
-  <div id="shaima-fs-tool-filter" class="shaima-fs-panel" hidden>
-    <div class="shaima-fs-row-scroll">
-      <button type="button" class="fs-filter-btn active" data-filter="none">Normal</button>
-      <button type="button" class="fs-filter-btn" data-filter="contrast(1.3) saturate(1.4)">Vivid</button>
-      <button type="button" class="fs-filter-btn" data-filter="sepia(0.38) saturate(1.25)">Warm</button>
-      <button type="button" class="fs-filter-btn" data-filter="hue-rotate(180deg) saturate(1.15)">Cool</button>
-      <button type="button" class="fs-filter-btn" data-filter="grayscale(1) contrast(1.25)">B&amp;W</button>
-      <button type="button" class="fs-filter-btn" data-filter="contrast(1.5) brightness(0.92)">Dramatic</button>
-    </div>
-  </div>
-
-  <!-- Sehemu ya chini: Crop, Alama/Stickers, Filter -->
-  <div class="shaima-fs-bottom-bar">
-    <button type="button" class="shaima-fs-tool-btn" data-fs-tool="crop">✂️ <span>Crop</span></button>
-    <button type="button" class="shaima-fs-tool-btn" data-fs-tool="sticker">😊 <span>Alama</span></button>
-    <button type="button" class="shaima-fs-tool-btn" data-fs-tool="filter">🎨 <span>Filter</span></button>
-  </div>
-</div>
 
   <!-- MODAL / DRAWER: MENU & SETTINGS -->
   <aside class="sheet" id="sheet-settings">
@@ -699,7 +764,7 @@
   <!-- MODAL YA KAMERA & RECORD YA MOJA KWA MOJA -->
   <div id="shaima-camera-record-modal" hidden style="position:fixed;inset:0;z-index:10050;background:#06070a;display:none;flex-direction:column;justify-content:space-between;padding:14px;box-sizing:border-box;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <strong id="cam-rec-title" style="color:#fff;font-size:14px;">📷 Kamera & Record</strong>
+      <strong id="cam-rec-title" style="color:#fff;font-size:14px;">📷 Kamera &amp; Record</strong>
       <div style="display:flex;gap:8px;align-items:center;">
         <button type="button" id="cam-flip-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">🔄 Geuza</button>
         <button type="button" id="cam-close-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;">✕</button>
@@ -864,6 +929,141 @@
     </div>
   </div>
 
+  <!-- Hakikisha Splash Screen inafunguka bila kukwama -->
+  <script>
+    (function () {
+      function hideSplashSafe() {
+        const sp = document.getElementById('splash-screen');
+        if (sp) {
+          sp.classList.add('is-hidden');
+          sp.style.opacity = '0';
+          sp.style.pointerEvents = 'none';
+          setTimeout(() => {
+            sp.style.display = 'none';
+          }, 250);
+        }
+      }
+      window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplashSafe, 600));
+      window.addEventListener('load', () => setTimeout(hideSplashSafe, 800));
+      setTimeout(hideSplashSafe, 2000);
+    })();
+  </script>
+
   <script src="script.js"></script>
+
+  <!-- ULINZI WA STORAGE, MUZIKI KWENYE COMPOSER NA ADMIN MODERATION -->
+  <script>
+    (function () {
+      // 1. Punguza ukubwa wa picha zinazochaguliwa ili localStorage isijae haraka
+      const photoInput = document.getElementById('post-image-input');
+      const previewImg = document.getElementById('preview-image');
+      if (photoInput && previewImg) {
+        photoInput.addEventListener('change', function () {
+          const file = photoInput.files && photoInput.files[0];
+          if (!file || !file.type.startsWith('image/')) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const maxSide = 720;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w > h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              previewImg.src = canvas.toDataURL('image/jpeg', 0.62);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // 2. Fungua Music Library kutoka kitufe cha Muziki kwenye Composer
+      const musicBtn = document.getElementById('btn-open-music-library');
+      const musicModal = document.getElementById('shaima-music-modal');
+      if (musicBtn && musicModal) {
+        musicBtn.addEventListener('click', () => {
+          musicModal.hidden = false;
+        });
+      }
+
+      // 3. Kitufe cha Admin kufuta data zote za localStorage ikihitajika
+      const wipeBtn = document.getElementById('shaima-admin-wipe-storage');
+      if (wipeBtn) {
+        wipeBtn.addEventListener('click', () => {
+          if (confirm('Unataka kufuta data zote za localStorage (akaunti na machapisho)?')) {
+            try { localStorage.clear(); } catch (_) {}
+            try { sessionStorage.clear(); } catch (_) {}
+            window.location.reload();
+          }
+        });
+      }
+
+      // 4. Orodha ya Admin kufuta picha au post yoyote kwenye feed
+      function renderAdminModerator() {
+        const host = document.getElementById('shaima-admin-feed-moderator');
+        const feedList = document.getElementById('feed-list');
+        if (!host || !feedList) return;
+
+        const posts = Array.from(feedList.children);
+        host.innerHTML = '<div style="font-size:12px;font-weight:800;margin-bottom:8px;">Machapisho Kwenye Feed (' + posts.length + ')</div>';
+
+        posts.forEach((post, idx) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'padding:8px 10px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);';
+          const title = document.createElement('div');
+          title.style.cssText = 'font-size:12px;margin-bottom:6px;';
+          title.textContent = (idx + 1) + '. ' + ((post.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Chapisho');
+
+          const btns = document.createElement('div');
+          btns.style.cssText = 'display:flex;gap:8px;';
+
+          const bImg = document.createElement('button');
+          bImg.type = 'button';
+          bImg.className = 'shaima-mini-btn';
+          bImg.textContent = '🖼️ Futa Picha';
+          bImg.onclick = () => {
+            post.querySelectorAll('img, video, .media-preview-box').forEach(el => el.remove());
+            renderAdminModerator();
+          };
+
+          const bPost = document.createElement('button');
+          bPost.type = 'button';
+          bPost.className = 'shaima-mini-btn';
+          bPost.style.background = '#e11d48';
+          bPost.style.color = '#fff';
+          bPost.textContent = '🗑️ Futa Post';
+          bPost.onclick = () => {
+            post.remove();
+            renderAdminModerator();
+          };
+
+          btns.appendChild(bImg);
+          btns.appendChild(bPost);
+          row.appendChild(title);
+          row.appendChild(btns);
+          host.appendChild(row);
+        });
+      }
+
+      document.addEventListener('click', e => {
+        if (e.target && e.target.closest && e.target.closest('[data-ml-tab="admin"]')) {
+          setTimeout(renderAdminModerator, 60);
+        }
+      }, true);
+    })();
+  </script>
 </body>
 </html>
